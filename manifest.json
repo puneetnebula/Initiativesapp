@@ -1,0 +1,9 @@
+{
+  "name": "Pulse · Initiative Tracker",
+  "short_name": "Pulse",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F2F2F7",
+  "theme_color": "#007AFF",
+  "description": "Track key long-horizon initiatives, lifecycle stages, milestones, and momentum."
+}

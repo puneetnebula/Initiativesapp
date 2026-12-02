@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Pulse · Initiative Tracker</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Pulse" />
+  <meta name="theme-color" content="#F2F2F7" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230A84FF'/%3E%3Cstop offset='100%25' stop-color='%2338BDF8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='42' fill='url(%23g)'/%3E%3Ccircle cx='90' cy='90' r='44' fill='none' stroke='%23FFFFFF' stroke-width='14' stroke-opacity='0.35'/%3E%3Cpath d='M90 46 A44 44 0 1 1 52 112' fill='none' stroke='%23FFFFFF' stroke-width='14' stroke-linecap='round'/%3E%3Ccircle cx='90' cy='90' r='14' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ios-bg: #F2F2F7;
+      --ios-card: #FFFFFF;
+      --ios-card-muted: #F5F6FA;
+      --ios-border: rgba(60, 60, 67, 0.08);
+      --ios-text: #1C1C1E;
+      --ios-subtext: #6E6E73;
+      --ios-blue: #007AFF;
+      --ios-glass: rgba(255, 255, 255, 0.85);
+    }
+    html.dark {
+      --ios-bg: #000000;
+      --ios-card: #1C1C1E;
+      --ios-card-muted: #2C2C2E;
+      --ios-border: rgba(255, 255, 255, 0.12);
+      --ios-text: #F2F2F7;
+      --ios-subtext: #98989D;
+      --ios-blue: #0A84FF;
+      --ios-glass: rgba(28, 28, 30, 0.88);
+    }
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+      touch-action: pan-y;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+      background-color: var(--ios-bg);
+      color: var(--ios-text);
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .ios-card {
+      background-color: var(--ios-card);
+      border: 1px solid var(--ios-border);
+      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.035);
+    }
+    .ios-glass {
+      background-color: var(--ios-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--ios-border);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .safe-pb { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+    .safe-pt { padding-top: max(0.85rem, env(safe-area-inset-top)); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @keyframes slideInRight {
+      from { transform: translateX(24px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-in { animation: slideInRight 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+    .animate-slide-up { animation: slideUp 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-100 selection:text-sky-900">
+
+  <div id="app" class="max-w-lg mx-auto min-h-screen flex flex-col relative pb-32">
+
+    <!-- Native iOS Header -->
+    <header class="sticky top-0 z-30 ios-glass border-b border-[var(--ios-border)] safe-pt px-4 pb-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#007AFF] to-[#38BDF8] flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <circle cx="12" cy="12" r="8" stroke-opacity="0.35"></circle>
+              <path d="M12 4 A8 8 0 1 1 5.5 16.5"></path>
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"></circle>
+            </svg>
+          </div>
+          <div>
+            <h1 id="header-title" class="text-xl font-bold tracking-tight leading-tight">Initiatives</h1>
+            <button id="btn-sync-info" type="button" class="flex items-center gap-1.5 text-xs text-[var(--ios-subtext)] hover:opacity-80 transition">
+              <span class="w-2 h-2 rounded-full bg-[#34C759] inline-block"></span>
+              <span id="sync-status-label">PWA Prototype · Local Sync</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-weekly-checkin" type="button" class="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#007AFF]/12 text-[#007AFF] hover:bg-[#007AFF]/18 active:scale-95 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Review</span>
+            <span id="checkin-badge" class="hidden px-1.5 py-0.2 bg-[#FF9500] text-white rounded-full text-[11px] font-bold tabular-nums">0</span>
+          </button>
+          <button id="btn-new-initiative" type="button" aria-label="New Initiative" class="w-9 h-9 rounded-full bg-[#007AFF] text-white flex items-center justify-center hover:opacity-90 active:scale-95 transition shadow-sm">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Life-Area Filter Pills -->
+      <div id="filter-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3.5 pb-0.5">
+        <!-- Rendered by JS -->
+      </div>
+    </header>
+
+    <!-- TAB 1: INITIATIVES HOME -->
+    <section id="tab-initiatives" class="px-4 pt-4 space-y-4 flex-1">
+      <!-- Momentum Hero Card -->
+      <div id="momentum-hero" class="ios-card rounded-3xl p-5 flex items-center justify-between gap-4">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Sort & Pulse Summary Row -->
+      <div class="flex items-center justify-between gap-2 px-1">
+        <div id="pulse-summary" class="flex items-center gap-3 text-[13px] text-[var(--ios-subtext)] flex-wrap">
+          <!-- Rendered by JS -->
+        </div>
+        <div class="shrink-0">
+          <label for="sort-select" class="sr-only">Sort initiatives</label>
+          <select id="sort-select" class="text-[13px] bg-[var(--ios-card)] border border-[var(--ios-border)] rounded-xl px-3 py-1.5 font-semibold focus:outline-none focus:ring-2 focus:ring-[#007AFF]/30">
+            <option value="attention">Needs Attention</option>
+            <option value="recent">Recently Touched</option>
+            <option value="stage">Lifecycle Stage</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Main Initiatives List -->
+      <main id="initiatives-list" class="space-y-4">
+        <!-- Cards rendered by JS -->
+      </main>
+
+      <!-- Paused / Completed Section -->
+      <div id="archived-section" class="pt-2 hidden">
+        <button id="btn-toggle-archived" type="button" class="flex items-center gap-2 text-[13px] font-semibold text-[var(--ios-subtext)] hover:opacity-80 transition px-1">
+          <svg id="archived-chevron" class="w-4 h-4 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          <span id="archived-label">Paused / Completed (0)</span>
+        </button>
+        <div id="archived-list" class="mt-3 space-y-2.5 hidden"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INSIGHTS & PULSE HISTORY -->
+    <section id="tab-insights" class="hidden px-4 pt-4 space-y-4 flex-1">
+      <div id="insights-content" class="space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 3: SETTINGS & SYNC -->
+    <section id="tab-settings" class="hidden px-4 pt-4 space-y-4 flex-1">
+      <div class="ios-card rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-[#007AFF]/12 text-[#007AFF] flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </div>
+            <div>
+              <h2 class="text-[15px] font-bold">Dark Mode</h2>
+              <p class="text-[13px] text-[var(--ios-subtext)]">Switch between iOS Light and Dark theme</p>
+            </div>
+          </div>
+          <button id="btn-toggle-theme" type="button" class="relative w-12 h-7 rounded-full bg-slate-200 dark:bg-[#34C759] transition-colors p-0.5 shrink-0">
+            <span id="theme-knob" class="block w-6 h-6 rounded-full bg-white shadow-sm transition-transform"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="ios-card rounded-3xl p-5 space-y-3.5 text-[13px] leading-relaxed">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-[#007AFF]/12 text-[#007AFF] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div>
+            <h3 class="text-[15px] font-bold">iPhone Home Screen &amp; Cloud Sync</h3>
+            <p class="text-[var(--ios-subtext)]">Prototype local storage + PWA manifest</p>
+          </div>
+        </div>
+        <p class="text-[var(--ios-subtext)]">Edits are saved locally in your browser so you can test the full workflow right now. When hosted on HTTPS (such as Vercel + Supabase), Safari's <strong>Share &gt; Add to Home Screen</strong> installs it full-screen with cross-device sync.</p>
+        <div class="pt-2 border-t border-[var(--ios-border)] space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#007AFF]">Firebase Firestore Sync</span>
+            <span id="fb-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-500/12 text-[var(--ios-subtext)]">Not Connected</span>
+          </div>
+          <p class="text-xs text-[var(--ios-subtext)]">Paste your Firebase Web App config JSON (from Firebase Console &gt; Project Settings) to sync initiatives in real time across iPhone and desktop.</p>
+          <textarea id="fb-config-input" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40"></textarea>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-connect-fb" type="button" class="px-4 py-2 rounded-2xl text-xs font-semibold bg-[#007AFF] text-white">Connect Firebase</button>
+            <button id="btn-disconnect-fb" type="button" class="hidden px-4 py-2 rounded-2xl text-xs font-semibold bg-rose-500/12 text-rose-600">Disconnect</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button id="btn-export-json-tab" type="button" class="px-4 py-2.5 rounded-2xl text-[13px] font-semibold bg-[#007AFF]/12 text-[#007AFF] hover:bg-[#007AFF]/18 transition">Export JSON Backup</button>
+          <button id="btn-reset-demo-tab" type="button" class="px-4 py-2.5 rounded-2xl text-[13px] font-semibold bg-rose-500/12 text-rose-600 hover:bg-rose-500/18 transition">Reset Demo Data</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Floating Frosted-Glass iOS Bottom Tab Bar -->
+    <nav aria-label="Primary" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md ios-glass rounded-full px-2 py-1.5 shadow-lg flex items-center justify-around">
+      <button type="button" data-nav-tab="initiatives" class="nav-tab-btn flex-1 flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-semibold transition text-[#007AFF] bg-[#007AFF]/12">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        <span>Initiatives</span>
+      </button>
+      <button type="button" id="nav-btn-checkin" class="flex-1 flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition text-[var(--ios-subtext)] hover:text-[#007AFF]">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Check-In</span>
+      </button>
+      <button type="button" data-nav-tab="insights" class="nav-tab-btn flex-1 flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition text-[var(--ios-subtext)] hover:text-[#007AFF]">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Insights</span>
+      </button>
+      <button type="button" data-nav-tab="settings" class="nav-tab-btn flex-1 flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition text-[var(--ios-subtext)] hover:text-[#007AFF]">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- FULL-SCREEN NATIVE DETAIL VIEW (No overlay peeking) -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-[var(--ios-bg)] flex flex-col overflow-x-hidden">
+    <div class="max-w-lg mx-auto w-full h-full flex flex-col animate-slide-in">
+      <!-- Native iOS Navigation Bar -->
+      <div class="ios-glass border-b border-[var(--ios-border)] safe-pt px-4 py-3 flex items-center justify-between gap-3 shrink-0">
+        <button id="btn-close-detail" type="button" class="inline-flex items-center gap-1 text-[15px] font-semibold text-[#007AFF] py-1 -ml-1">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          <span>Initiatives</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="btn-pause-initiative" type="button" class="text-[13px] font-semibold px-3.5 py-1.5 rounded-full bg-[var(--ios-card)] border border-[var(--ios-border)] text-[var(--ios-subtext)] hover:opacity-80 transition">Pause</button>
+          <button id="btn-delete-initiative" type="button" class="text-[13px] font-semibold px-3.5 py-1.5 rounded-full text-rose-500 bg-rose-500/10 hover:bg-rose-500/18 transition">Delete</button>
+        </div>
+      </div>
+
+      <!-- Full-screen Scrollable Content -->
+      <div id="detail-body" class="overflow-y-auto overflow-x-hidden p-4 space-y-4 flex-1 safe-pb" style="touch-action: pan-y;">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Log Modal -->
+  <div id="quicklog-modal" class="fixed inset-0 z-[55] hidden bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="ios-card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up safe-pb">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-[#007AFF]/12 text-[#007AFF] flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#007AFF]">Quick Pulse Log</p>
+            <h3 id="quicklog-title" class="text-base font-bold">Initiative</h3>
+          </div>
+        </div>
+        <button id="btn-close-quicklog" type="button" class="w-8 h-8 rounded-full bg-[var(--ios-card-muted)] text-[var(--ios-subtext)] flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <form id="quicklog-form" class="space-y-3">
+        <textarea id="quicklog-input" rows="3" placeholder="Jot down a thought, decision, or step forward. This resets your freshness pulse." class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] p-3.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" required></textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="btn-cancel-quicklog" class="px-4 py-2.5 rounded-2xl text-[13px] font-semibold text-[var(--ios-subtext)]">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-2xl text-[13px] font-semibold bg-[#007AFF] text-white hover:opacity-90">Save Pulse</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Weekly Check-In Modal -->
+  <div id="checkin-modal" class="fixed inset-0 z-[55] hidden bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="ios-card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up safe-pb">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-full bg-[#007AFF]/12 text-[#007AFF] flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/></svg>
+          </div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[var(--ios-subtext)]">Weekly Check-In</span>
+        </div>
+        <button id="btn-close-checkin" type="button" class="w-8 h-8 rounded-full bg-[var(--ios-card-muted)] text-[var(--ios-subtext)] flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div id="checkin-content"></div>
+    </div>
+  </div>
+
+  <!-- New Initiative Modal -->
+  <div id="new-modal" class="fixed inset-0 z-[55] hidden bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="ios-card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up safe-pb max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">New Initiative</h3>
+        <button id="btn-close-new" type="button" class="w-8 h-8 rounded-full bg-[var(--ios-card-muted)] text-[var(--ios-subtext)] flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <form id="new-form" class="space-y-3.5">
+        <div>
+          <label for="new-title" class="block text-xs font-semibold text-[var(--ios-subtext)] mb-1">Initiative Name</label>
+          <input id="new-title" type="text" placeholder="e.g., Angel Investing Thesis" class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3.5 py-2.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" required />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="new-tag" class="block text-xs font-semibold text-[var(--ios-subtext)] mb-1">Life Area</label>
+            <select id="new-tag" class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3 py-2.5 text-[14px] focus:outline-none">
+              <option value="Wealth">Wealth</option>
+              <option value="Venture">Venture</option>
+              <option value="Health">Health</option>
+              <option value="Home">Home</option>
+              <option value="Creative">Creative</option>
+            </select>
+          </div>
+          <div>
+            <label for="new-stage" class="block text-xs font-semibold text-[var(--ios-subtext)] mb-1">Starting Stage</label>
+            <select id="new-stage" class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3 py-2.5 text-[14px] focus:outline-none">
+              <option value="Explore">Explore</option>
+              <option value="Research">Research</option>
+              <option value="Prioritize">Prioritize</option>
+              <option value="Execute">Execute</option>
+              <option value="Sustain">Sustain</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="new-goal" class="block text-xs font-semibold text-[var(--ios-subtext)] mb-1">Broad End Goal</label>
+          <textarea id="new-goal" rows="2" placeholder="What does success look like in plain words?" class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3.5 py-2.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" required></textarea>
+        </div>
+        <div>
+          <label for="new-move" class="block text-xs font-semibold text-[var(--ios-subtext)] mb-1">First Next Move (Optional)</label>
+          <input id="new-move" type="text" placeholder="e.g., List 3 open questions to explore" class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3.5 py-2.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" id="btn-cancel-new" class="px-4 py-2.5 rounded-2xl text-[13px] font-semibold text-[var(--ios-subtext)]">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-2xl text-[13px] font-semibold bg-[#007AFF] text-white hover:opacity-90">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sync & PWA Modal -->
+  <div id="sync-modal" class="fixed inset-0 z-[55] hidden bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="ios-card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up safe-pb">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold">iPhone Home Screen &amp; Sync</h3>
+        <button id="btn-close-sync" type="button" class="w-8 h-8 rounded-full bg-[var(--ios-card-muted)] text-[var(--ios-subtext)] flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="space-y-3 text-[13px] text-[var(--ios-subtext)] leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-[var(--ios-card-muted)]">
+          <p class="font-semibold text-[var(--ios-text)] mb-1">Prototype Storage</p>
+          <p>Your edits are saved locally in this browser. Once deployed to Vercel + Supabase, iPhone and desktop will sync automatically.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-[#007AFF]/8">
+          <p class="font-semibold text-[#007AFF] mb-1">Install on iPhone</p>
+          <p>Open the hosted HTTPS URL in Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong> to launch full-screen with the Pulse icon.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button id="btn-export-json" type="button" class="px-4 py-2 rounded-2xl text-[13px] font-semibold bg-[#007AFF]/12 text-[#007AFF]">Export JSON Backup</button>
+          <button id="btn-reset-demo" type="button" class="px-4 py-2 rounded-2xl text-[13px] font-semibold text-rose-500 bg-rose-500/12">Reset Demo Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] hidden bg-zinc-900/95 text-white text-[13px] font-semibold px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <script>
+    const STAGES = ['Explore', 'Research', 'Prioritize', 'Execute', 'Sustain'];
+    const TAGS = ['All', 'Wealth', 'Venture', 'Health', 'Home', 'Creative'];
+
+    const TAG_META = {
+      Wealth:   { color: '#34C759', bg: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400', ring: '#34C759' },
+      Venture:  { color: '#007AFF', bg: 'bg-[#007AFF]/12 text-[#007AFF]', ring: '#007AFF' },
+      Health:   { color: '#FF3B30', bg: 'bg-rose-500/12 text-rose-600 dark:text-rose-400', ring: '#FF3B30' },
+      Home:     { color: '#FF9500', bg: 'bg-amber-500/12 text-amber-700 dark:text-amber-400', ring: '#FF9500' },
+      Creative: { color: '#AF52DE', bg: 'bg-purple-500/12 text-purple-600 dark:text-purple-400', ring: '#AF52DE' }
+    };
+
+    const STORAGE_KEY = 'pulse_initiatives_v2';
+    const FB_CONFIG_KEY = 'pulse_fb_config_v1';
+    let fbDb = null, fbDocRef = null, fbSetDoc = null, fbUnsub = null;
+    const THEME_KEY = 'pulse_theme_v1';
+
+    function daysAgoISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() - days);
+      return d.toISOString();
+    }
+
+    function getSeedData() {
+      return [
+        {
+          id: 'init-portfolio',
+          title: 'Global Investment Portfolio',
+          tag: 'Wealth',
+          stage: 'Research',
+          status: 'active',
+          goal: 'Build a resilient, tax-efficient global equity and fixed-income portfolio across US, Europe, and India.',
+          lastTouchedAt: daysAgoISO(2),
+          moves: [
+            { id: 'm1', text: 'Compare Ireland-domiciled vs. US ETFs for dividend withholding tax', kind: 'Question', done: false },
+            { id: 'm2', text: 'Define target allocation split (US / Dev ex-US / India / Bonds)', kind: 'Question', done: false },
+            { id: 'm3', text: 'Shortlist low-cost international brokerage accounts', kind: 'Action', done: true }
+          ],
+          milestones: [
+            { id: 'ms1', text: 'Investment thesis & risk tolerance written', done: true },
+            { id: 'ms2', text: 'Target asset allocation finalized', done: false },
+            { id: 'ms3', text: 'Brokerage & LRS remittance channel set up', done: false },
+            { id: 'ms4', text: 'First tranche deployed across core ETFs', done: false }
+          ],
+          logs: [
+            { id: 'l1', text: 'Read Bogleheads guide on UCITS Ireland-domiciled ETFs; estate tax advantage looks meaningful.', date: daysAgoISO(2) },
+            { id: 'l2', text: 'Narrowed focus to 3 core building blocks instead of 8 regional funds.', date: daysAgoISO(6) }
+          ]
+        },
+        {
+          id: 'init-book',
+          title: 'Writing a Book',
+          tag: 'Creative',
+          stage: 'Execute',
+          status: 'active',
+          goal: 'Complete a clean, compelling first draft and prepare it for editorial review.',
+          lastTouchedAt: daysAgoISO(11),
+          moves: [
+            { id: 'm4', text: 'Draft scene-by-scene outline for Chapter 4', kind: 'Action', done: false },
+            { id: 'm5', text: 'Review structural notes on Chapters 1 to 3', kind: 'Action', done: false }
+          ],
+          milestones: [
+            { id: 'ms5', text: 'Core premise & chapter arc locked', done: true },
+            { id: 'ms6', text: 'Opening 3 chapters drafted', done: true },
+            { id: 'ms7', text: 'Halfway mark (50% draft complete)', done: false },
+            { id: 'ms8', text: 'Full manuscript first draft', done: false },
+            { id: 'ms9', text: 'Developmental edit complete', done: false }
+          ],
+          logs: [
+            { id: 'l3', text: 'Finished Chapter 3 transition; pacing feels much tighter now.', date: daysAgoISO(11) },
+            { id: 'l4', text: 'Decided to cut the prologue and start directly in the main tension.', date: daysAgoISO(19) }
+          ]
+        },
+        {
+          id: 'init-tnhe',
+          title: 'TNHE Launch',
+          tag: 'Venture',
+          stage: 'Prioritize',
+          status: 'active',
+          goal: 'Take TNHE from concept to a validated pilot with early customers.',
+          lastTouchedAt: daysAgoISO(1),
+          moves: [
+            { id: 'm6', text: 'Finalize MVP scope for the first 30-day pilot cohort', kind: 'Action', done: false },
+            { id: 'm7', text: 'Shortlist 5 early-adopter partners to interview this week', kind: 'Action', done: false },
+            { id: 'm8', text: 'Clarify pricing model for pilot vs. ongoing tier', kind: 'Question', done: false }
+          ],
+          milestones: [
+            { id: 'ms10', text: 'Problem & positioning validated with 8 interviews', done: true },
+            { id: 'ms11', text: 'Brand & landing page live', done: true },
+            { id: 'ms12', text: 'Pilot cohort onboarded', done: false },
+            { id: 'ms13', text: 'First paying renewal', done: false }
+          ],
+          logs: [
+            { id: 'l5', text: 'Two discovery calls confirmed strong demand for onboarding support.', date: daysAgoISO(1) },
+            { id: 'l6', text: 'Cut 4 nice-to-have features so we can ship the pilot faster.', date: daysAgoISO(4) }
+          ]
+        },
+        {
+          id: 'init-farmhouse',
+          title: 'Farmhouse Upgrades',
+          tag: 'Home',
+          stage: 'Explore',
+          status: 'active',
+          goal: 'Upgrade the farmhouse for year-round comfort, reliability, and long-term value for life.',
+          lastTouchedAt: daysAgoISO(18),
+          moves: [
+            { id: 'm9', text: 'Decide priority: solar backup vs. rainwater harvesting first', kind: 'Question', done: false },
+            { id: 'm10', text: 'Walk property with contractor to inspect roof waterproofing', kind: 'Action', done: false }
+          ],
+          milestones: [
+            { id: 'ms14', text: 'Full site audit & priority list ranked', done: false },
+            { id: 'ms15', text: 'Water & power resilience upgrades installed', done: false },
+            { id: 'ms16', text: 'Outdoor living & verandah refresh complete', done: false }
+          ],
+          logs: [
+            { id: 'l7', text: 'Noted drainage issue near the east garden wall after heavy rain.', date: daysAgoISO(18) }
+          ]
+        },
+        {
+          id: 'init-health',
+          title: 'Personal Health & Longevity',
+          tag: 'Health',
+          stage: 'Sustain',
+          status: 'active',
+          goal: 'Maintain high energy, strength, and metabolic health through a sustainable weekly routine.',
+          lastTouchedAt: daysAgoISO(5),
+          moves: [
+            { id: 'm11', text: 'Lock in 3x/week strength + 2x Zone 2 cardio rhythm', kind: 'Action', done: false },
+            { id: 'm12', text: 'Schedule quarterly blood panel & review Vitamin D / B12', kind: 'Action', done: false }
+          ],
+          milestones: [
+            { id: 'ms17', text: 'Baseline bloodwork & VO2 estimate logged', done: true },
+            { id: 'ms18', text: 'Morning sleep & protein routine consistent (30 days)', done: true },
+            { id: 'ms19', text: '90-day strength progression target hit', done: true },
+            { id: 'ms20', text: 'Q1 follow-up biomarkers reviewed', done: false }
+          ],
+          logs: [
+            { id: 'l8', text: 'Switched morning workout to 7 AM; adherence jumped to 4/4 sessions.', date: daysAgoISO(5) }
+          ]
+        }
+      ];
+    }
+
+    let state = {
+      initiatives: [],
+      activeTab: 'initiatives',
+      activeTag: 'All',
+      sortBy: 'attention',
+      showArchived: false,
+      selectedId: null,
+      editingHeader: false,
+      editingMoveId: null,
+      editingMsId: null,
+      editingLogId: null,
+      quickLogId: null,
+      checkinQueue: [],
+      checkinIndex: 0,
+      darkMode: false
+    };
+
+    function loadState() {
+      try {
+        const theme = localStorage.getItem(THEME_KEY);
+        if (theme === 'dark') {
+          state.darkMode = true;
+          document.documentElement.classList.add('dark');
+        }
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.initiatives = parsed;
+            return;
+          }
+        }
+      } catch (e) { /* fallback */ }
+      state.initiatives = getSeedData();
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.initiatives));
+      } catch (e) { /* ignore */ }
+      if (fbDocRef && fbSetDoc) {
+        fbSetDoc(fbDocRef, { initiatives: state.initiatives, updatedAt: new Date().toISOString() }).catch(() => {});
+      }
+    }
+
+    async function connectFirebase(cfgObj, silent = false) {
+      try {
+        const [{ initializeApp, getApps }, { getFirestore, doc, setDoc, onSnapshot }] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')
+        ]);
+        const app = getApps().length ? getApps()[0] : initializeApp(cfgObj);
+        fbDb = getFirestore(app);
+        fbSetDoc = setDoc;
+        fbDocRef = doc(fbDb, 'pulse_initiatives', 'default_workspace');
+        if (fbUnsub) fbUnsub();
+        fbUnsub = onSnapshot(fbDocRef, (snap) => {
+          if (snap.exists() && Array.isArray(snap.data().initiatives)) {
+            state.initiatives = snap.data().initiatives;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.initiatives)); } catch (e) {}
+            renderList();
+            if (state.selectedId) renderDetail();
+          } else {
+            fbSetDoc(fbDocRef, { initiatives: state.initiatives, updatedAt: new Date().toISOString() }).catch(() => {});
+          }
+        });
+        document.getElementById('fb-badge').textContent = 'Connected';
+        document.getElementById('fb-badge').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#34C759]/15 text-[#248A3D]';
+        document.getElementById('btn-disconnect-fb').classList.remove('hidden');
+        document.getElementById('sync-status-label').textContent = 'Firebase Cloud Sync · Live';
+        if (!silent) showToast('Connected to Firebase Firestore');
+      } catch (err) {
+        if (!silent) showToast('Firebase connection failed: check config');
+      }
+    }
+
+    function applyThemeUI() {
+      document.documentElement.classList.toggle('dark', state.darkMode);
+      const knob = document.getElementById('theme-knob');
+      if (knob) knob.style.transform = state.darkMode ? 'translateX(20px)' : 'translateX(0)';
+      try {
+        localStorage.setItem(THEME_KEY, state.darkMode ? 'dark' : 'light');
+      } catch (e) { /* ignore */ }
+    }
+
+    function getDaysSince(iso) {
+      return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / (1000 * 60 * 60 * 24)));
+    }
+
+    function getPulseInfo(iso) {
+      const days = getDaysSince(iso);
+      const label = days === 0 ? 'Today' : `${days}d`;
+      if (days <= 7) {
+        return { level: 'active', text: `Active · ${label}`, dot: 'bg-[#34C759]', pill: 'bg-[#34C759]/12 text-[#248A3D] dark:text-[#30D158]', days };
+      }
+      if (days <= 14) {
+        return { level: 'cooling', text: `Cooling · ${label}`, dot: 'bg-[#FF9500]', pill: 'bg-[#FF9500]/14 text-[#C93400] dark:text-[#FF9F0A]', days };
+      }
+      return { level: 'stalled', text: `Stalled · ${label}`, dot: 'bg-[#FF3B30]', pill: 'bg-[#FF3B30]/12 text-[#D70015] dark:text-[#FF453A]', days };
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function buildRingSVG(pct, color, size = 56, stroke = 5.5, labelText = null) {
+      const r = (size - stroke) / 2;
+      const c = 2 * Math.PI * r;
+      const offset = c - (pct / 100) * c;
+      return `
+        <div class="relative inline-flex items-center justify-center shrink-0" style="width:${size}px;height:${size}px;">
+          <svg class="-rotate-90" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+            <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="currentColor" stroke-opacity="0.1" stroke-width="${stroke}" />
+            <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round"
+              stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" style="transition: stroke-dashoffset 0.35s ease;" />
+          </svg>
+          <span class="absolute text-xs font-bold tabular-nums">${labelText !== null ? labelText : pct + '%'}</span>
+        </div>
+      `;
+    }
+
+    function blueIconBadge(svgPath) {
+      return `
+        <div class="w-8 h-8 rounded-full bg-[#007AFF]/12 text-[#007AFF] flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${svgPath}</svg>
+        </div>
+      `;
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.getElementById('tab-initiatives').classList.toggle('hidden', tab !== 'initiatives');
+      document.getElementById('tab-insights').classList.toggle('hidden', tab !== 'insights');
+      document.getElementById('tab-settings').classList.toggle('hidden', tab !== 'settings');
+      document.getElementById('filter-bar').classList.toggle('hidden', tab !== 'initiatives');
+
+      const titles = { initiatives: 'Initiatives', insights: 'Insights', settings: 'Settings' };
+      document.getElementById('header-title').textContent = titles[tab] || 'Initiatives';
+
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const isCurrent = btn.dataset.navTab === tab;
+        btn.classList.toggle('text-[#007AFF]', isCurrent);
+        btn.classList.toggle('bg-[#007AFF]/12', isCurrent);
+        btn.classList.toggle('font-semibold', isCurrent);
+        btn.classList.toggle('text-[var(--ios-subtext)]', !isCurrent);
+        btn.classList.toggle('font-medium', !isCurrent);
+      });
+
+      if (tab === 'insights') renderInsights();
+    }
+
+    function renderFilterBar() {
+      const bar = document.getElementById('filter-bar');
+      bar.innerHTML = TAGS.map(tag => {
+        const isActive = state.activeTag === tag;
+        const count = tag === 'All'
+          ? state.initiatives.filter(i => i.status === 'active').length
+          : state.initiatives.filter(i => i.status === 'active' && i.tag === tag).length;
+        return `
+          <button type="button" data-filter-tag="${tag}" class="shrink-0 px-4 py-1.5 rounded-full text-[13px] font-semibold transition ${
+            isActive
+              ? 'bg-[#007AFF] text-white shadow-xs'
+              : 'bg-[var(--ios-card-muted)] text-[var(--ios-subtext)] hover:opacity-80'
+          }">
+            ${tag}${count > 0 ? ` <span class="opacity-75 ml-0.5 tabular-nums">${count}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderHeroAndSummary() {
+      const active = state.initiatives.filter(i => i.status === 'active');
+      let activeCount = 0, coolingCount = 0, stalledCount = 0;
+      let totalMs = 0, doneMs = 0;
+
+      active.forEach(i => {
+        const p = getPulseInfo(i.lastTouchedAt);
+        if (p.level === 'active') activeCount++;
+        else if (p.level === 'cooling') coolingCount++;
+        else stalledCount++;
+        totalMs += i.milestones.length;
+        doneMs += i.milestones.filter(m => m.done).length;
+      });
+
+      const momentumPct = active.length > 0 ? Math.round((activeCount / active.length) * 100) : 0;
+      const hero = document.getElementById('momentum-hero');
+      hero.innerHTML = `
+        <div class="flex items-center gap-4 min-w-0">
+          ${buildRingSVG(momentumPct, '#007AFF', 68, 6.5, `${activeCount}/${active.length}`)}
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <svg class="w-3.5 h-3.5 text-[#007AFF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-[#007AFF]">Weekly Momentum</p>
+            </div>
+            <h2 class="text-[18px] font-bold tracking-tight">${activeCount} of ${active.length} Moving</h2>
+            <p class="text-[13px] text-[var(--ios-subtext)] truncate tabular-nums">${doneMs} of ${totalMs} milestones reached</p>
+          </div>
+        </div>
+        <button type="button" id="btn-hero-review" class="shrink-0 px-4 py-2.5 rounded-2xl text-[13px] font-semibold bg-[#007AFF] text-white hover:opacity-90 active:scale-95 transition shadow-xs">
+          ${coolingCount + stalledCount > 0 ? `Nudge (${coolingCount + stalledCount})` : 'All Fresh'}
+        </button>
+      `;
+
+      const badge = document.getElementById('checkin-badge');
+      const needsAttention = coolingCount + stalledCount;
+      if (needsAttention > 0) {
+        badge.textContent = needsAttention;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const summary = document.getElementById('pulse-summary');
+      summary.innerHTML = `
+        <span class="inline-flex items-center gap-1.5 font-medium"><span class="w-2 h-2 rounded-full bg-[#34C759]"></span>${activeCount} active</span>
+        ${coolingCount > 0 ? `<span class="inline-flex items-center gap-1.5 font-medium"><span class="w-2 h-2 rounded-full bg-[#FF9500]"></span>${coolingCount} cooling</span>` : ''}
+        ${stalledCount > 0 ? `<span class="inline-flex items-center gap-1.5 font-semibold text-[#FF3B30]"><span class="w-2 h-2 rounded-full bg-[#FF3B30]"></span>${stalledCount} stalled</span>` : ''}
+      `;
+    }
+
+    function sortInitiatives(list) {
+      return [...list].sort((a, b) => {
+        if (state.sortBy === 'attention') {
+          return getPulseInfo(b.lastTouchedAt).days - getPulseInfo(a.lastTouchedAt).days;
+        }
+        if (state.sortBy === 'recent') {
+          return new Date(b.lastTouchedAt) - new Date(a.lastTouchedAt);
+        }
+        return STAGES.indexOf(a.stage) - STAGES.indexOf(b.stage);
+      });
+    }
+
+    function renderInitiativeCard(item) {
+      const pulse = getPulseInfo(item.lastTouchedAt);
+      const tagMeta = TAG_META[item.tag] || { color: '#007AFF', bg: 'bg-slate-500/10 text-slate-600', ring: '#007AFF' };
+      const msTotal = item.milestones.length;
+      const msDone = item.milestones.filter(m => m.done).length;
+      const msPct = msTotal > 0 ? Math.round((msDone / msTotal) * 100) : 0;
+      const nextMove = item.moves.find(m => !m.done);
+
+      return `
+        <article data-open-id="${item.id}" class="ios-card rounded-3xl p-5 active:scale-[0.99] transition cursor-pointer">
+          <div class="flex items-start gap-4">
+            ${buildRingSVG(msPct, tagMeta.ring, 56, 5.5, `${msDone}/${msTotal}`)}
+
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${tagMeta.bg}">${escapeHtml(item.tag)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--ios-card-muted)] text-[var(--ios-subtext)]">${escapeHtml(item.stage)}</span>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0 tabular-nums ${pulse.pill}">
+                  <span class="w-1.5 h-1.5 rounded-full ${pulse.dot}"></span>
+                  ${pulse.text}
+                </span>
+              </div>
+
+              <h3 class="text-[17px] font-bold tracking-tight leading-snug">${escapeHtml(item.title)}</h3>
+              <p class="text-[13px] text-[var(--ios-subtext)] line-clamp-2 mt-1 leading-snug">${escapeHtml(item.goal)}</p>
+            </div>
+          </div>
+
+          <!-- Next Move + Quick Log Pill -->
+          <div class="mt-3.5 pt-3 border-t border-[var(--ios-border)] flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1 text-[11px] uppercase tracking-wider font-bold text-[#007AFF]">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                <span>Next Move</span>
+              </div>
+              ${nextMove
+                ? `<p class="text-[14px] font-medium truncate mt-0.5">${nextMove.kind === 'Question' ? '<span class="text-[#007AFF] font-bold">?</span> ' : ''}${escapeHtml(nextMove.text)}</p>`
+                : `<p class="text-[14px] text-[var(--ios-subtext)] italic mt-0.5">No next move set</p>`
+              }
+            </div>
+            <button type="button" data-quicklog-id="${item.id}" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-semibold bg-[#007AFF]/12 text-[#007AFF] hover:bg-[#007AFF]/18 transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>Pulse</span>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderList() {
+      renderFilterBar();
+      renderHeroAndSummary();
+
+      const activeItems = state.initiatives.filter(i =>
+        i.status === 'active' && (state.activeTag === 'All' || i.tag === state.activeTag)
+      );
+      const sorted = sortInitiatives(activeItems);
+      const listEl = document.getElementById('initiatives-list');
+
+      if (sorted.length === 0) {
+        listEl.innerHTML = `
+          <div class="ios-card rounded-3xl p-8 text-center">
+            <p class="text-base font-bold mb-1">No active initiatives here</p>
+            <p class="text-[13px] text-[var(--ios-subtext)] mb-4">Start a new initiative or switch your life-area filter.</p>
+            <button type="button" id="btn-empty-new" class="px-5 py-2.5 rounded-full text-[13px] font-semibold bg-[#007AFF] text-white">Create Initiative</button>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = sorted.map(renderInitiativeCard).join('');
+      }
+
+      const archived = state.initiatives.filter(i => i.status !== 'active');
+      const archSection = document.getElementById('archived-section');
+      const archList = document.getElementById('archived-list');
+      const archLabel = document.getElementById('archived-label');
+      const archChevron = document.getElementById('archived-chevron');
+
+      if (archived.length > 0) {
+        archSection.classList.remove('hidden');
+        archLabel.textContent = `Paused / Completed (${archived.length})`;
+        archChevron.style.transform = state.showArchived ? 'rotate(90deg)' : 'rotate(0deg)';
+        archList.classList.toggle('hidden', !state.showArchived);
+        archList.innerHTML = archived.map(item => `
+          <div data-open-id="${item.id}" class="ios-card rounded-2xl px-4 py-3.5 flex items-center justify-between cursor-pointer opacity-80 hover:opacity-100">
+            <div>
+              <span class="text-[14px] font-semibold">${escapeHtml(item.title)}</span>
+              <span class="ml-2 text-xs text-[var(--ios-subtext)]">${escapeHtml(item.tag)} · ${escapeHtml(item.status)}</span>
+            </div>
+            <span class="text-[13px] font-semibold text-[#007AFF]">Open</span>
+          </div>
+        `).join('');
+      } else {
+        archSection.classList.add('hidden');
+      }
+    }
+
+    function renderInsights() {
+      const container = document.getElementById('insights-content');
+      const active = state.initiatives.filter(i => i.status === 'active');
+
+      const allLogs = [];
+      state.initiatives.forEach(init => {
+        init.logs.forEach(l => allLogs.push({ ...l, initTitle: init.title, tag: init.tag, initId: init.id }));
+      });
+      allLogs.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      const stageCounts = STAGES.map(s => ({
+        stage: s,
+        count: active.filter(i => i.stage === s).length
+      }));
+
+      container.innerHTML = `
+        <div class="ios-card rounded-3xl p-5">
+          <div class="flex items-center gap-2.5 mb-3.5">
+            ${blueIconBadge('<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>')}
+            <h2 class="text-[14px] font-bold tracking-tight">Lifecycle Distribution</h2>
+          </div>
+          <div class="grid grid-cols-5 gap-2 text-center">
+            ${stageCounts.map(sc => `
+              <div class="rounded-2xl bg-[var(--ios-card-muted)] py-3 px-1">
+                <div class="text-lg font-bold tabular-nums text-[#007AFF]">${sc.count}</div>
+                <div class="text-[11px] font-medium text-[var(--ios-subtext)] mt-0.5">${sc.stage}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="ios-card rounded-3xl p-5">
+          <div class="flex items-center gap-2.5 mb-3.5">
+            ${blueIconBadge('<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>')}
+            <h2 class="text-[14px] font-bold tracking-tight">Recent Pulse Stream</h2>
+          </div>
+          <div class="space-y-3.5">
+            ${allLogs.slice(0, 10).map(l => {
+              const d = getDaysSince(l.date);
+              const when = d === 0 ? 'Today' : `${d}d ago`;
+              const meta = TAG_META[l.tag] || { bg: 'bg-slate-500/10 text-slate-600' };
+              return `
+                <div data-open-id="${l.initId}" class="flex items-start gap-3 pb-3.5 border-b border-[var(--ios-border)] last:border-0 last:pb-0 cursor-pointer">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 mt-0.5 ${meta.bg}">${escapeHtml(l.tag)}</span>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[14px] font-semibold truncate">${escapeHtml(l.initTitle)}</span>
+                      <span class="text-xs text-[var(--ios-subtext)] shrink-0 tabular-nums">${when}</span>
+                    </div>
+                    <p class="text-[13px] text-[var(--ios-subtext)] mt-0.5 leading-relaxed">${escapeHtml(l.text)}</p>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openDetail(id) {
+      state.selectedId = id;
+      state.editingHeader = false;
+      state.editingMoveId = null;
+      state.editingMsId = null;
+      state.editingLogId = null;
+      renderDetail();
+      document.getElementById('detail-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDetail() {
+      state.selectedId = null;
+      document.getElementById('detail-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function renderDetail() {
+      const item = state.initiatives.find(i => i.id === state.selectedId);
+      if (!item) return;
+
+      const pulse = getPulseInfo(item.lastTouchedAt);
+      const tagMeta = TAG_META[item.tag] || { bg: '', ring: '#007AFF' };
+      const pauseBtn = document.getElementById('btn-pause-initiative');
+      pauseBtn.textContent = item.status === 'active' ? 'Pause' : 'Resume';
+
+      const deleteBtn = document.getElementById('btn-delete-initiative');
+      deleteBtn.dataset.confirmDelete = 'false';
+      deleteBtn.textContent = 'Delete';
+
+      const openMoves = item.moves.filter(m => !m.done);
+      const doneMoves = item.moves.filter(m => m.done);
+      const msDone = item.milestones.filter(m => m.done).length;
+      const msPct = item.milestones.length > 0 ? Math.round((msDone / item.milestones.length) * 100) : 0;
+
+      const body = document.getElementById('detail-body');
+      body.innerHTML = `
+        <!-- Hero Card (Editable Title, Tag, Goal) -->
+        <div class="ios-card rounded-3xl p-5">
+          ${state.editingHeader ? `
+            <form id="edit-header-form" class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#007AFF]">Edit Initiative</span>
+                <button type="button" id="btn-cancel-edit-header" class="text-xs font-semibold text-[var(--ios-subtext)]">Cancel</button>
+              </div>
+              <input id="edit-title-input" type="text" value="${escapeHtml(item.title)}" class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3.5 py-2.5 text-[16px] font-bold focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" required />
+              <select id="edit-tag-input" class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3.5 py-2.5 text-[14px] font-medium focus:outline-none">
+                ${TAGS.filter(t => t !== 'All').map(t => `<option value="${t}" ${item.tag === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+              <textarea id="edit-goal-input" rows="3" class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3.5 py-2.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" required>${escapeHtml(item.goal)}</textarea>
+              <div class="flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-2xl text-[13px] font-semibold bg-[#007AFF] text-white">Save Changes</button>
+              </div>
+            </form>
+          ` : `
+            <div class="flex items-start gap-4">
+              ${buildRingSVG(msPct, tagMeta.ring, 68, 6.5, `${msDone}/${item.milestones.length}`)}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${tagMeta.bg}">${escapeHtml(item.tag)}</span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold tabular-nums ${pulse.pill}">
+                      <span class="w-1.5 h-1.5 rounded-full ${pulse.dot}"></span>
+                      ${pulse.text}
+                    </span>
+                  </div>
+                  <button type="button" id="btn-edit-header" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#007AFF]/12 text-[#007AFF] hover:bg-[#007AFF]/18 shrink-0">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    <span>Edit</span>
+                  </button>
+                </div>
+                <h2 class="text-[22px] font-bold tracking-tight leading-snug">${escapeHtml(item.title)}</h2>
+                <p class="text-[14px] text-[var(--ios-subtext)] mt-1.5 leading-relaxed">${escapeHtml(item.goal)}</p>
+              </div>
+            </div>
+          `}
+        </div>
+
+        <!-- Lifecycle Stage Selector -->
+        <section class="ios-card rounded-3xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2.5">
+              ${blueIconBadge('<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>')}
+              <h3 class="text-[14px] font-bold tracking-tight">Lifecycle Stage</h3>
+            </div>
+            <span class="text-xs text-[var(--ios-subtext)]">Tap to update</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1 p-1 rounded-2xl bg-[var(--ios-card-muted)]">
+            ${STAGES.map(s => {
+              const active = item.stage === s;
+              return `
+                <button type="button" data-set-stage="${s}" class="py-2.5 px-1 rounded-xl text-xs font-semibold text-center transition ${
+                  active ? 'bg-[#007AFF] text-white shadow-xs' : 'text-[var(--ios-subtext)] hover:opacity-80'
+                }">${s}</button>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- Next Moves (Editable) -->
+        <section class="ios-card rounded-3xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2.5">
+              ${blueIconBadge('<circle cx="12" cy="12" r="10"/><polyline points="12 16 16 12 12 8"/><line x1="8" y1="12" x2="16" y2="12"/>')}
+              <div>
+                <h3 class="text-[14px] font-bold tracking-tight">Next Moves</h3>
+                <p class="text-xs text-[var(--ios-subtext)]">1 to 3 immediate steps or questions</p>
+              </div>
+            </div>
+            <span class="text-[13px] font-bold tabular-nums ${openMoves.length >= 3 ? 'text-[#FF9500]' : 'text-[var(--ios-subtext)]'}">${openMoves.length} / 3</span>
+          </div>
+
+          <div class="space-y-2.5 mb-3.5">
+            ${openMoves.length === 0 ? `<p class="text-[13px] text-[var(--ios-subtext)] italic py-1">No active next moves. Add one below.</p>` : ''}
+            ${openMoves.map(m => state.editingMoveId === m.id ? `
+              <form data-save-move-id="${m.id}" class="p-3 rounded-2xl bg-[var(--ios-card-muted)] space-y-2">
+                <input type="text" class="edit-move-input w-full rounded-xl border border-[var(--ios-border)] bg-[var(--ios-card)] px-3 py-2 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" value="${escapeHtml(m.text)}" required />
+                <div class="flex items-center justify-between gap-2">
+                  <select class="edit-move-kind rounded-xl border border-[var(--ios-border)] bg-[var(--ios-card)] px-2.5 py-1.5 text-xs font-semibold">
+                    <option value="Action" ${m.kind === 'Action' ? 'selected' : ''}>Action</option>
+                    <option value="Question" ${m.kind === 'Question' ? 'selected' : ''}>Question</option>
+                  </select>
+                  <div class="flex gap-2">
+                    <button type="button" data-cancel-edit-move class="text-xs font-semibold text-[var(--ios-subtext)] px-2.5 py-1.5">Cancel</button>
+                    <button type="submit" class="text-xs font-semibold bg-[#007AFF] text-white px-3.5 py-1.5 rounded-xl">Save</button>
+                  </div>
+                </div>
+              </form>
+            ` : `
+              <div class="flex items-start gap-3 p-3 rounded-2xl bg-[var(--ios-card-muted)]">
+                <input type="checkbox" data-toggle-move="${m.id}" class="mt-0.5 w-4 h-4 rounded-full accent-[#007AFF] cursor-pointer" />
+                <div class="flex-1 min-w-0">
+                  <p class="text-[14px] font-medium leading-snug">${escapeHtml(m.text)}</p>
+                  <span class="inline-block mt-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${m.kind === 'Question' ? 'bg-[#007AFF]/12 text-[#007AFF]' : 'bg-slate-500/12 text-[var(--ios-subtext)]'}">${m.kind}</span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-edit-move="${m.id}" class="text-[#007AFF] hover:opacity-75 p-1.5" title="Edit move">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                  <button type="button" data-del-move="${m.id}" class="text-[var(--ios-subtext)] hover:text-rose-500 p-1 text-base leading-none" title="Remove move">&times;</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <form id="add-move-form" class="flex gap-2">
+            <select id="new-move-kind" class="rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3 py-2.5 text-[13px] font-semibold focus:outline-none">
+              <option value="Action">Action</option>
+              <option value="Question">Question</option>
+            </select>
+            <input id="new-move-text" type="text" placeholder="Add next step or question..." class="flex-1 min-w-0 rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3.5 py-2.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/35" required />
+            <button type="submit" class="px-4 py-2.5 rounded-2xl bg-[#007AFF] text-white text-[13px] font-semibold shrink-0">Add</button>
+          </form>
+
+          ${doneMoves.length > 0 ? `
+            <div class="mt-3.5 pt-3 border-t border-[var(--ios-border)]">
+              <p class="text-xs font-semibold text-[var(--ios-subtext)] mb-2">Completed (${doneMoves.length})</p>
+              <div class="space-y-2">
+                ${doneMoves.map(m => `
+                  <label class="flex items-center gap-2.5 text-[13px] text-[var(--ios-subtext)] line-through cursor-pointer">
+                    <input type="checkbox" data-toggle-move="${m.id}" checked class="w-4 h-4 accent-[#34C759]" />
+                    <span class="truncate">${escapeHtml(m.text)}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </section>
+
+        <!-- Key Milestones (Editable & Deletable) -->
+        <section class="ios-card rounded-3xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2.5">
+              ${blueIconBadge('<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>')}
+              <h3 class="text-[14px] font-bold tracking-tight">Key Milestones</h3>
+            </div>
+            <span class="text-[13px] font-bold tabular-nums">${msDone} / ${item.milestones.length}</span>
+          </div>
+          <div class="space-y-2.5 mb-3.5">
+            ${item.milestones.map(ms => state.editingMsId === ms.id ? `
+              <form data-save-ms-id="${ms.id}" class="flex items-center gap-2 p-2 rounded-2xl bg-[var(--ios-card-muted)]">
+                <input type="text" class="edit-ms-input flex-1 min-w-0 rounded-xl border border-[var(--ios-border)] bg-[var(--ios-card)] px-3 py-1.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" value="${escapeHtml(ms.text)}" required />
+                <button type="button" data-cancel-edit-ms class="text-xs font-semibold text-[var(--ios-subtext)] px-2">Cancel</button>
+                <button type="submit" class="text-xs font-semibold bg-[#007AFF] text-white px-3 py-1.5 rounded-xl">Save</button>
+              </form>
+            ` : `
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" data-toggle-ms="${ms.id}" ${ms.done ? 'checked' : ''} class="w-4 h-4 accent-[#34C759] cursor-pointer shrink-0" />
+                <span class="text-[14px] flex-1 ${ms.done ? 'line-through text-[var(--ios-subtext)]' : 'font-medium'}">${escapeHtml(ms.text)}</span>
+                <button type="button" data-edit-ms="${ms.id}" class="text-[#007AFF] hover:opacity-75 p-1" title="Edit milestone">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+                <button type="button" data-del-ms="${ms.id}" class="text-[var(--ios-subtext)] hover:text-rose-500 p-1 text-base leading-none" title="Remove milestone">&times;</button>
+              </div>
+            `).join('')}
+          </div>
+          <form id="add-ms-form" class="flex gap-2">
+            <input id="new-ms-text" type="text" placeholder="Add milestone checkpoint..." class="flex-1 min-w-0 rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3.5 py-2.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/35" required />
+            <button type="submit" class="px-4 py-2.5 rounded-2xl bg-[var(--ios-card-muted)] text-[13px] font-semibold shrink-0">Add</button>
+          </form>
+        </section>
+
+        <!-- Thinking & Pulse Log (Editable & Deletable) -->
+        <section class="ios-card rounded-3xl p-5">
+          <div class="flex items-center gap-2.5 mb-3">
+            ${blueIconBadge('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')}
+            <h3 class="text-[14px] font-bold tracking-tight">Thinking &amp; Pulse Log</h3>
+          </div>
+          <form id="add-log-form" class="flex gap-2 mb-4">
+            <input id="new-log-text" type="text" placeholder="Log a thought, link, or decision..." class="flex-1 min-w-0 rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3.5 py-2.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/35" required />
+            <button type="submit" class="px-4 py-2.5 rounded-2xl bg-[#34C759] text-white text-[13px] font-semibold shrink-0">Log</button>
+          </form>
+          <div class="space-y-3">
+            ${item.logs.length === 0 ? `<p class="text-[13px] text-[var(--ios-subtext)] italic">No notes yet.</p>` : ''}
+            ${item.logs.map(l => {
+              const d = getDaysSince(l.date);
+              const when = d === 0 ? 'Today' : `${d}d ago`;
+              if (state.editingLogId === l.id) {
+                return `
+                  <form data-save-log-id="${l.id}" class="p-3 rounded-2xl bg-[var(--ios-card-muted)] space-y-2">
+                    <textarea rows="2" class="edit-log-input w-full rounded-xl border border-[var(--ios-border)] bg-[var(--ios-card)] p-2.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" required>${escapeHtml(l.text)}</textarea>
+                    <div class="flex justify-end gap-2">
+                      <button type="button" data-cancel-edit-log class="text-xs font-semibold text-[var(--ios-subtext)] px-2.5 py-1">Cancel</button>
+                      <button type="submit" class="text-xs font-semibold bg-[#007AFF] text-white px-3.5 py-1.5 rounded-xl">Save</button>
+                    </div>
+                  </form>
+                `;
+              }
+              return `
+                <div class="border-l-2 border-[#007AFF]/45 pl-3.5 py-0.5 flex items-start justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    <p class="text-[14px] leading-relaxed">${escapeHtml(l.text)}</p>
+                    <span class="text-xs text-[var(--ios-subtext)] tabular-nums">${when}</span>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" data-edit-log="${l.id}" class="text-[#007AFF] hover:opacity-75 p-1" title="Edit note">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </button>
+                    <button type="button" data-del-log="${l.id}" class="text-[var(--ios-subtext)] hover:text-rose-500 p-1 text-base leading-none" title="Delete note">&times;</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function touchInitiative(item, logMessage) {
+      item.lastTouchedAt = new Date().toISOString();
+      if (logMessage) {
+        item.logs.unshift({ id: 'l-' + Date.now(), text: logMessage, date: item.lastTouchedAt });
+      }
+      saveState();
+    }
+
+    function openQuickLog(id) {
+      const item = state.initiatives.find(i => i.id === id);
+      if (!item) return;
+      state.quickLogId = id;
+      document.getElementById('quicklog-title').textContent = item.title;
+      document.getElementById('quicklog-input').value = '';
+      document.getElementById('quicklog-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('quicklog-input').focus(), 50);
+    }
+
+    function closeQuickLog() {
+      state.quickLogId = null;
+      document.getElementById('quicklog-modal').classList.add('hidden');
+    }
+
+    function openCheckIn() {
+      const active = state.initiatives.filter(i => i.status === 'active');
+      const needing = sortInitiatives(active).filter(i => getPulseInfo(i.lastTouchedAt).days >= 8);
+      state.checkinQueue = needing.length > 0 ? needing.map(i => i.id) : active.map(i => i.id);
+      state.checkinIndex = 0;
+      renderCheckInStep();
+      document.getElementById('checkin-modal').classList.remove('hidden');
+    }
+
+    function closeCheckIn() {
+      document.getElementById('checkin-modal').classList.add('hidden');
+    }
+
+    function renderCheckInStep() {
+      const container = document.getElementById('checkin-content');
+      if (state.checkinIndex >= state.checkinQueue.length) {
+        container.innerHTML = `
+          <div class="text-center py-4">
+            <div class="w-12 h-12 rounded-full bg-[#34C759]/15 text-[#34C759] flex items-center justify-center mx-auto mb-3">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            <h4 class="text-lg font-bold mb-1">Check-In Complete</h4>
+            <p class="text-[13px] text-[var(--ios-subtext)] mb-4">Your active initiatives and freshness pulses are up to date.</p>
+            <button type="button" id="btn-checkin-done" class="w-full py-3 rounded-2xl bg-[#007AFF] text-white text-[14px] font-semibold">Done</button>
+          </div>
+        `;
+        return;
+      }
+
+      const id = state.checkinQueue[state.checkinIndex];
+      const item = state.initiatives.find(i => i.id === id);
+      if (!item) {
+        state.checkinIndex++;
+        renderCheckInStep();
+        return;
+      }
+      const pulse = getPulseInfo(item.lastTouchedAt);
+      container.innerHTML = `
+        <div class="mb-3">
+          <div class="flex items-center justify-between text-xs text-[var(--ios-subtext)] mb-1">
+            <span class="tabular-nums">${state.checkinIndex + 1} of ${state.checkinQueue.length}</span>
+            <span class="font-semibold">${pulse.text}</span>
+          </div>
+          <h4 class="text-lg font-bold">${escapeHtml(item.title)}</h4>
+          <p class="text-[13px] text-[var(--ios-subtext)] mt-0.5">${escapeHtml(item.stage)} stage · ${escapeHtml(item.tag)}</p>
+        </div>
+        <form id="checkin-step-form" class="space-y-3">
+          <textarea id="checkin-note" rows="2" placeholder="What moved this week, or what is blocking it?" class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] p-3 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40"></textarea>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button type="button" id="btn-checkin-pause" class="px-3 py-2 rounded-2xl text-[13px] font-semibold text-[var(--ios-subtext)]">Pause</button>
+            <div class="flex gap-2">
+              <button type="button" id="btn-checkin-skip" class="px-3 py-2 rounded-2xl text-[13px] font-semibold text-[var(--ios-subtext)]">Skip</button>
+              <button type="submit" class="px-4 py-2 rounded-2xl text-[13px] font-semibold bg-[#007AFF] text-white">Log &amp; Next</button>
+            </div>
+          </div>
+        </form>
+      `;
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state.initiatives, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'pulse-initiatives-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON exported');
+    }
+
+    function resetDemo() {
+      state.initiatives = getSeedData();
+      saveState();
+      document.getElementById('sync-modal').classList.add('hidden');
+      renderList();
+      if (state.activeTab === 'insights') renderInsights();
+      showToast('Demo initiatives restored');
+    }
+
+    // Event Delegation
+    document.addEventListener('click', (e) => {
+      const navBtn = e.target.closest('[data-nav-tab]');
+      if (navBtn) { switchTab(navBtn.dataset.navTab); return; }
+
+      const filterBtn = e.target.closest('[data-filter-tag]');
+      if (filterBtn) { state.activeTag = filterBtn.dataset.filterTag; renderList(); return; }
+
+      const quickBtn = e.target.closest('[data-quicklog-id]');
+      if (quickBtn) { e.stopPropagation(); openQuickLog(quickBtn.dataset.quicklogId); return; }
+
+      const openCard = e.target.closest('[data-open-id]');
+      if (openCard) { openDetail(openCard.dataset.openId); return; }
+
+      if (e.target.closest('#btn-edit-header')) { state.editingHeader = true; renderDetail(); return; }
+      if (e.target.closest('#btn-cancel-edit-header')) { state.editingHeader = false; renderDetail(); return; }
+
+      const editMoveBtn = e.target.closest('[data-edit-move]');
+      if (editMoveBtn) { state.editingMoveId = editMoveBtn.dataset.editMove; renderDetail(); return; }
+      if (e.target.closest('[data-cancel-edit-move]')) { state.editingMoveId = null; renderDetail(); return; }
+
+      const editMsBtn = e.target.closest('[data-edit-ms]');
+      if (editMsBtn) { state.editingMsId = editMsBtn.dataset.editMs; renderDetail(); return; }
+      if (e.target.closest('[data-cancel-edit-ms]')) { state.editingMsId = null; renderDetail(); return; }
+
+      const editLogBtn = e.target.closest('[data-edit-log]');
+      if (editLogBtn) { state.editingLogId = editLogBtn.dataset.editLog; renderDetail(); return; }
+      if (e.target.closest('[data-cancel-edit-log]')) { state.editingLogId = null; renderDetail(); return; }
+
+      const stageBtn = e.target.closest('[data-set-stage]');
+      if (stageBtn && state.selectedId) {
+        const item = state.initiatives.find(i => i.id === state.selectedId);
+        const nextStage = stageBtn.dataset.setStage;
+        if (item && item.stage !== nextStage) {
+          item.stage = nextStage;
+          touchInitiative(item, `Moved stage to ${nextStage}`);
+          renderDetail();
+          renderList();
+          showToast(`Stage updated to ${nextStage}`);
+        }
+        return;
+      }
+
+      const delMoveBtn = e.target.closest('[data-del-move]');
+      if (delMoveBtn && state.selectedId) {
+        const item = state.initiatives.find(i => i.id === state.selectedId);
+        if (item) {
+          item.moves = item.moves.filter(m => m.id !== delMoveBtn.dataset.delMove);
+          saveState();
+          renderDetail();
+          renderList();
+        }
+        return;
+      }
+
+      const delMsBtn = e.target.closest('[data-del-ms]');
+      if (delMsBtn && state.selectedId) {
+        const item = state.initiatives.find(i => i.id === state.selectedId);
+        if (item) {
+          item.milestones = item.milestones.filter(ms => ms.id !== delMsBtn.dataset.delMs);
+          saveState();
+          renderDetail();
+          renderList();
+        }
+        return;
+      }
+
+      const delLogBtn = e.target.closest('[data-del-log]');
+      if (delLogBtn && state.selectedId) {
+        const item = state.initiatives.find(i => i.id === state.selectedId);
+        if (item) {
+          item.logs = item.logs.filter(l => l.id !== delLogBtn.dataset.delLog);
+          saveState();
+          renderDetail();
+          renderList();
+        }
+        return;
+      }
+
+      if (e.target.id === 'btn-hero-review') { openCheckIn(); return; }
+      if (e.target.id === 'btn-empty-new') { document.getElementById('new-modal').classList.remove('hidden'); return; }
+      if (e.target.id === 'btn-checkin-done') { closeCheckIn(); renderList(); return; }
+      if (e.target.id === 'btn-checkin-skip') { state.checkinIndex++; renderCheckInStep(); return; }
+
+      if (e.target.id === 'btn-checkin-pause') {
+        const id = state.checkinQueue[state.checkinIndex];
+        const item = state.initiatives.find(i => i.id === id);
+        if (item) {
+          item.status = 'paused';
+          saveState();
+          renderList();
+          showToast(`Paused "${item.title}"`);
+        }
+        state.checkinIndex++;
+        renderCheckInStep();
+      }
+    });
+
+    document.addEventListener('change', (e) => {
+      if (e.target.id === 'sort-select') { state.sortBy = e.target.value; renderList(); return; }
+
+      const moveCheck = e.target.closest('[data-toggle-move]');
+      if (moveCheck && state.selectedId) {
+        const item = state.initiatives.find(i => i.id === state.selectedId);
+        const mv = item?.moves.find(m => m.id === moveCheck.dataset.toggleMove);
+        if (mv) {
+          mv.done = moveCheck.checked;
+          if (mv.done) {
+            touchInitiative(item, `Completed move: ${mv.text}`);
+            showToast('Move completed · Pulse refreshed');
+          } else {
+            saveState();
+          }
+          renderDetail();
+          renderList();
+        }
+        return;
+      }
+
+      const msCheck = e.target.closest('[data-toggle-ms]');
+      if (msCheck && state.selectedId) {
+        const item = state.initiatives.find(i => i.id === state.selectedId);
+        const ms = item?.milestones.find(m => m.id === msCheck.dataset.toggleMs);
+        if (ms) {
+          ms.done = msCheck.checked;
+          if (ms.done) {
+            touchInitiative(item, `Reached milestone: ${ms.text}`);
+            showToast('Milestone reached!');
+          } else {
+            saveState();
+          }
+          renderDetail();
+          renderList();
+        }
+      }
+    });
+
+    document.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      if (e.target.id === 'edit-header-form' && state.selectedId) {
+        const item = state.initiatives.find(i => i.id === state.selectedId);
+        const title = document.getElementById('edit-title-input').value.trim();
+        const tag = document.getElementById('edit-tag-input').value;
+        const goal = document.getElementById('edit-goal-input').value.trim();
+        if (item && title && goal) {
+          item.title = title;
+          item.tag = tag;
+          item.goal = goal;
+          state.editingHeader = false;
+          saveState();
+          renderDetail();
+          renderList();
+          showToast('Initiative updated');
+        }
+        return;
+      }
+
+      if (e.target.dataset.saveMoveId && state.selectedId) {
+        const item = state.initiatives.find(i => i.id === state.selectedId);
+        const mv = item?.moves.find(m => m.id === e.target.dataset.saveMoveId);
+        const newText = e.target.querySelector('.edit-move-input').value.trim();
+        const newKind = e.target.querySelector('.edit-move-kind').value;
+        if (mv && newText) {
+          mv.text = newText;
+          mv.kind = newKind;
+          state.editingMoveId = null;
+          saveState();
+          renderDetail();
+          renderList();
+          showToast('Move updated');
+        }
+        return;
+      }
+
+      if (e.target.dataset.saveMsId && state.selectedId) {
+        const item = state.initiatives.find(i => i.id === state.selectedId);
+        const ms = item?.milestones.find(m => m.id === e.target.dataset.saveMsId);
+        const newText = e.target.querySelector('.edit-ms-input').value.trim();
+        if (ms && newText) {
+          ms.text = newText;
+          state.editingMsId = null;
+          saveState();
+          renderDetail();
+          renderList();
+          showToast('Milestone updated');
+        }
+        return;
+      }
+
+      if (e.target.dataset.saveLogId && state.selectedId) {
+        const item = state.initiatives.find(i => i.id === state.selectedId);
+        const log = item?.logs.find(l => l.id === e.target.dataset.saveLogId);
+        const newText = e.target.querySelector('.edit-log-input').value.trim();
+        if (log && newText) {
+          log.text = newText;
+          state.editingLogId = null;
+          saveState();
+          renderDetail();
+          renderList();
+          showToast('Note updated');
+        }
+        return;
+      }
+
+      if (e.target.id === 'add-move-form' && state.selectedId) {
+        const item = state.initiatives.find(i => i.id === state.selectedId);
+        const text = document.getElementById('new-move-text').value.trim();
+        const kind = document.getElementById('new-move-kind').value;
+        if (item && text) {
+          item.moves.unshift({ id: 'm-' + Date.now(), text, kind, done: false });
+          touchInitiative(item, null);
+          renderDetail();
+          renderList();
+          showToast('Next move added');
+        }
+        return;
+      }
+
+      if (e.target.id === 'add-ms-form' && state.selectedId) {
+        const item = state.initiatives.find(i => i.id === state.selectedId);
+        const text = document.getElementById('new-ms-text').value.trim();
+        if (item && text) {
+          item.milestones.push({ id: 'ms-' + Date.now(), text, done: false });
+          touchInitiative(item, null);
+          renderDetail();
+          renderList();
+          showToast('Milestone added');
+        }
+        return;
+      }
+
+      if (e.target.id === 'add-log-form' && state.selectedId) {
+        const item = state.initiatives.find(i => i.id === state.selectedId);
+        const text = document.getElementById('new-log-text').value.trim();
+        if (item && text) {
+          touchInitiative(item, text);
+          renderDetail();
+          renderList();
+          showToast('Pulse logged · Refreshed to Today');
+        }
+        return;
+      }
+
+      if (e.target.id === 'quicklog-form' && state.quickLogId) {
+        const item = state.initiatives.find(i => i.id === state.quickLogId);
+        const text = document.getElementById('quicklog-input').value.trim();
+        if (item && text) {
+          touchInitiative(item, text);
+          closeQuickLog();
+          renderList();
+          showToast('Pulse logged · Refreshed to Today');
+        }
+        return;
+      }
+
+      if (e.target.id === 'checkin-step-form') {
+        const id = state.checkinQueue[state.checkinIndex];
+        const item = state.initiatives.find(i => i.id === id);
+        const note = document.getElementById('checkin-note').value.trim();
+        if (item) {
+          touchInitiative(item, note || 'Weekly check-in completed');
+          renderList();
+        }
+        state.checkinIndex++;
+        renderCheckInStep();
+        return;
+      }
+
+      if (e.target.id === 'new-form') {
+        const title = document.getElementById('new-title').value.trim();
+        const tag = document.getElementById('new-tag').value;
+        const stage = document.getElementById('new-stage').value;
+        const goal = document.getElementById('new-goal').value.trim();
+        const moveText = document.getElementById('new-move').value.trim();
+        if (title && goal) {
+          const now = new Date().toISOString();
+          state.initiatives.unshift({
+            id: 'init-' + Date.now(),
+            title,
+            tag,
+            stage,
+            status: 'active',
+            goal,
+            lastTouchedAt: now,
+            moves: moveText ? [{ id: 'm-' + Date.now(), text: moveText, kind: 'Action', done: false }] : [],
+            milestones: [{ id: 'ms-' + Date.now(), text: 'Define key milestones', done: false }],
+            logs: [{ id: 'l-' + Date.now(), text: 'Initiative created', date: now }]
+          });
+          saveState();
+          e.target.reset();
+          document.getElementById('new-modal').classList.add('hidden');
+          state.activeTag = 'All';
+          switchTab('initiatives');
+          renderList();
+          showToast(`Created "${title}"`);
+        }
+      }
+    });
+
+    // Direct Listeners
+    document.getElementById('btn-close-detail').addEventListener('click', closeDetail);
+    document.getElementById('btn-pause-initiative').addEventListener('click', () => {
+      const item = state.initiatives.find(i => i.id === state.selectedId);
+      if (!item) return;
+      item.status = item.status === 'active' ? 'paused' : 'active';
+      saveState();
+      renderDetail();
+      renderList();
+      showToast(item.status === 'active' ? 'Initiative resumed' : 'Initiative paused');
+    });
+
+    document.getElementById('btn-delete-initiative').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      if (btn.dataset.confirmDelete !== 'true') {
+        btn.dataset.confirmDelete = 'true';
+        btn.textContent = 'Confirm?';
+        return;
+      }
+      state.initiatives = state.initiatives.filter(i => i.id !== state.selectedId);
+      saveState();
+      closeDetail();
+      renderList();
+      showToast('Initiative deleted');
+    });
+
+    document.getElementById('btn-toggle-archived').addEventListener('click', () => {
+      state.showArchived = !state.showArchived;
+      renderList();
+    });
+
+    document.getElementById('btn-close-quicklog').addEventListener('click', closeQuickLog);
+    document.getElementById('btn-cancel-quicklog').addEventListener('click', closeQuickLog);
+    document.getElementById('btn-weekly-checkin').addEventListener('click', openCheckIn);
+    document.getElementById('nav-btn-checkin').addEventListener('click', openCheckIn);
+    document.getElementById('btn-close-checkin').addEventListener('click', closeCheckIn);
+
+    document.getElementById('btn-new-initiative').addEventListener('click', () => {
+      document.getElementById('new-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-new').addEventListener('click', () => document.getElementById('new-modal').classList.add('hidden'));
+    document.getElementById('btn-cancel-new').addEventListener('click', () => document.getElementById('new-modal').classList.add('hidden'));
+
+    document.getElementById('btn-sync-info').addEventListener('click', () => document.getElementById('sync-modal').classList.remove('hidden'));
+    document.getElementById('btn-close-sync').addEventListener('click', () => document.getElementById('sync-modal').classList.add('hidden'));
+
+    document.getElementById('btn-export-json').addEventListener('click', exportBackup);
+    document.getElementById('btn-export-json-tab').addEventListener('click', exportBackup);
+    document.getElementById('btn-reset-demo').addEventListener('click', resetDemo);
+    document.getElementById('btn-reset-demo-tab').addEventListener('click', resetDemo);
+
+    document.getElementById('btn-toggle-theme').addEventListener('click', () => {
+      state.darkMode = !state.darkMode;
+      applyThemeUI();
+    });
+
+    document.getElementById('btn-connect-fb').addEventListener('click', () => {
+      try {
+        const raw = document.getElementById('fb-config-input').value.trim();
+        const cfg = JSON.parse(raw);
+        localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(cfg));
+        connectFirebase(cfg, false);
+      } catch (e) {
+        showToast('Please paste valid JSON config');
+      }
+    });
+
+    document.getElementById('btn-disconnect-fb').addEventListener('click', () => {
+      if (fbUnsub) fbUnsub();
+      fbDb = null; fbDocRef = null; fbSetDoc = null; fbUnsub = null;
+      try { localStorage.removeItem(FB_CONFIG_KEY); } catch (e) {}
+      document.getElementById('fb-badge').textContent = 'Not Connected';
+      document.getElementById('fb-badge').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-500/12 text-[var(--ios-subtext)]';
+      document.getElementById('btn-disconnect-fb').classList.add('hidden');
+      document.getElementById('sync-status-label').textContent = 'PWA Prototype · Local Sync';
+      showToast('Disconnected from Firebase');
+    });
+
+    loadState();
+    applyThemeUI();
+    renderList();
+    try {
+      const savedFb = localStorage.getItem(FB_CONFIG_KEY);
+      if (savedFb) {
+        document.getElementById('fb-config-input').value = savedFb;
+        connectFirebase(JSON.parse(savedFb), true);
+      }
+    } catch (e) {}
+  </script>
+</body>
+</html>
