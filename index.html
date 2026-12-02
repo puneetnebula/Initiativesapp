@@ -393,7 +393,15 @@
 
     const STORAGE_KEY = 'pulse_initiatives_v2';
     const FB_CONFIG_KEY = 'pulse_fb_config_v1';
-    let fbDb = null, fbDocRef = null, fbSetDoc = null, fbUnsub = null;
+    const DEFAULT_FB_CONFIG = {
+      apiKey: "AIzaSyCNWhzkUKfWoiglejSUMLkoIo9pYnXwubA",
+      authDomain: "initiativesapp-aa036.firebaseapp.com",
+      projectId: "initiativesapp-aa036",
+      storageBucket: "initiativesapp-aa036.firebasestorage.app",
+      messagingSenderId: "714482229564",
+      appId: "1:714482229564:web:8db661a2d2c53dc2c97e39"
+    };
+    let fbDb = null, fbDocRef = null, fbSetDoc = null, fbGetDoc = null, fbUnsub = null;
     const THEME_KEY = 'pulse_theme_v1';
 
     function daysAgoISO(days) {
@@ -564,31 +572,45 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state.initiatives));
       } catch (e) { /* ignore */ }
       if (fbDocRef && fbSetDoc) {
-        fbSetDoc(fbDocRef, { initiatives: state.initiatives, updatedAt: new Date().toISOString() }).catch(() => {});
+        fbSetDoc(fbDocRef, { initiatives: state.initiatives, updatedAt: new Date().toISOString() }).catch((err) => {
+          showToast("Sync error: " + (err.code || "check Firestore rules"));
+        });
       }
     }
 
     async function connectFirebase(cfgObj, silent = false) {
       try {
-        const [{ initializeApp, getApps }, { getFirestore, doc, setDoc, onSnapshot }] = await Promise.all([
+        const [{ initializeApp, getApps }, { getFirestore, doc, setDoc, getDoc, onSnapshot }] = await Promise.all([
           import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
           import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')
         ]);
         const app = getApps().length ? getApps()[0] : initializeApp(cfgObj);
         fbDb = getFirestore(app);
         fbSetDoc = setDoc;
+        fbGetDoc = getDoc;
         fbDocRef = doc(fbDb, 'pulse_initiatives', 'default_workspace');
         if (fbUnsub) fbUnsub();
-        fbUnsub = onSnapshot(fbDocRef, (snap) => {
+        const applySnap = (snap) => {
           if (snap.exists() && Array.isArray(snap.data().initiatives)) {
             state.initiatives = snap.data().initiatives;
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.initiatives)); } catch (e) {}
             renderList();
+            if (state.activeTab === 'insights') renderInsights();
             if (state.selectedId) renderDetail();
           } else {
             fbSetDoc(fbDocRef, { initiatives: state.initiatives, updatedAt: new Date().toISOString() }).catch(() => {});
           }
+        };
+        fbUnsub = onSnapshot(fbDocRef, applySnap, (err) => {
+          showToast("Firestore sync error: " + (err.code || err.message));
         });
+        window._pullFromFirebase = async () => {
+          if (!fbDocRef || !fbGetDoc) return;
+          try {
+            const snap = await fbGetDoc(fbDocRef);
+            applySnap(snap);
+          } catch (e) {}
+        };
         document.getElementById('fb-badge').textContent = 'Connected';
         document.getElementById('fb-badge').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#34C759]/15 text-[#248A3D]';
         document.getElementById('btn-disconnect-fb').classList.remove('hidden');
@@ -1644,7 +1666,7 @@
     document.getElementById('btn-disconnect-fb').addEventListener('click', () => {
       if (fbUnsub) fbUnsub();
       fbDb = null; fbDocRef = null; fbSetDoc = null; fbUnsub = null;
-      try { localStorage.removeItem(FB_CONFIG_KEY); } catch (e) {}
+      try { localStorage.setItem(FB_CONFIG_KEY, 'disconnected'); } catch (e) {}
       document.getElementById('fb-badge').textContent = 'Not Connected';
       document.getElementById('fb-badge').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-500/12 text-[var(--ios-subtext)]';
       document.getElementById('btn-disconnect-fb').classList.add('hidden');
@@ -1652,16 +1674,29 @@
       showToast('Disconnected from Firebase');
     });
 
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && window._pullFromFirebase) {
+        window._pullFromFirebase();
+      }
+    });
+    window.addEventListener('focus', () => {
+      if (window._pullFromFirebase) window._pullFromFirebase();
+    });
+
     loadState();
     applyThemeUI();
     renderList();
     try {
       const savedFb = localStorage.getItem(FB_CONFIG_KEY);
-      if (savedFb) {
-        document.getElementById('fb-config-input').value = savedFb;
-        connectFirebase(JSON.parse(savedFb), true);
+      if (savedFb !== 'disconnected') {
+        const cfgToUse = savedFb ? JSON.parse(savedFb) : DEFAULT_FB_CONFIG;
+        document.getElementById('fb-config-input').value = JSON.stringify(cfgToUse, null, 2);
+        connectFirebase(cfgToUse, true);
       }
-    } catch (e) {}
+    } catch (e) {
+      document.getElementById('fb-config-input').value = JSON.stringify(DEFAULT_FB_CONFIG, null, 2);
+      connectFirebase(DEFAULT_FB_CONFIG, true);
+    }
   </script>
 </body>
 </html>
