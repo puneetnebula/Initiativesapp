@@ -8,7 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Pulse" />
   <meta name="theme-color" content="#F2F2F7" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230A84FF'/%3E%3Cstop offset='100%25' stop-color='%2338BDF8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='42' fill='url(%23g)'/%3E%3Ccircle cx='90' cy='90' r='44' fill='none' stroke='%23FFFFFF' stroke-width='14' stroke-opacity='0.35'/%3E%3Cpath d='M90 46 A44 44 0 1 1 52 112' fill='none' stroke='%23FFFFFF' stroke-width='14' stroke-linecap='round'/%3E%3Ccircle cx='90' cy='90' r='14' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.json" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -63,6 +64,13 @@
     .safe-pb { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
     .safe-pt { padding-top: max(0.85rem, env(safe-area-inset-top)); }
     .tabular-nums { font-variant-numeric: tabular-nums; }
+    .move-dragging {
+      opacity: 0.92;
+      transform: scale(1.02);
+      box-shadow: 0 10px 25px rgba(0, 122, 255, 0.18);
+      z-index: 20;
+      position: relative;
+    }
     @keyframes slideInRight {
       from { transform: translateX(24px); opacity: 0; }
       to { transform: translateX(0); opacity: 1; }
@@ -134,7 +142,7 @@
           <select id="sort-select" class="text-[13px] bg-[var(--ios-card)] border border-[var(--ios-border)] rounded-xl px-3 py-1.5 font-semibold focus:outline-none focus:ring-2 focus:ring-[#007AFF]/30">
             <option value="attention">Needs Attention</option>
             <option value="recent">Recently Touched</option>
-            <option value="stage">Lifecycle Stage</option>
+            <option value="title">Alphabetical</option>
           </select>
         </div>
       </div>
@@ -154,17 +162,50 @@
       </div>
     </section>
 
-    <!-- TAB 2: INSIGHTS & PULSE HISTORY -->
-    <section id="tab-insights" class="hidden px-4 pt-4 space-y-4 flex-1">
-      <div id="insights-content" class="space-y-4">
+    <!-- TAB 2: MY TASKS (Puneet / Vibha) -->
+    <section id="tab-tasks" class="hidden px-4 pt-4 space-y-4 flex-1">
+      <div id="tasks-content" class="space-y-4">
         <!-- Rendered by JS -->
       </div>
     </section>
 
     <!-- TAB 3: SETTINGS & SYNC -->
     <section id="tab-settings" class="hidden px-4 pt-4 space-y-4 flex-1">
+      <!-- Profile Selector (Puneet / Vibha) -->
+      <div class="ios-card rounded-3xl p-5 space-y-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-[#007AFF]/12 text-[#007AFF] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div>
+            <h2 class="text-[15px] font-bold">Active Profile</h2>
+            <p class="text-[13px] text-[var(--ios-subtext)]">Select who is using this phone for My Tasks</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[var(--ios-card-muted)]">
+          <button type="button" data-select-profile="Puneet" class="profile-btn py-2.5 rounded-xl text-[13px] font-semibold transition">Puneet</button>
+          <button type="button" data-select-profile="Vibha" class="profile-btn py-2.5 rounded-xl text-[13px] font-semibold transition">Vibha</button>
+        </div>
+      </div>
+
+      <!-- Display Preferences -->
       <div class="ios-card rounded-3xl p-5 space-y-4">
         <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-[#007AFF]/12 text-[#007AFF] flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <div>
+              <h2 class="text-[15px] font-bold">Show Lifecycle Stages</h2>
+              <p class="text-[13px] text-[var(--ios-subtext)]">Display Explore to Sustain stage pills</p>
+            </div>
+          </div>
+          <button id="btn-toggle-stages" type="button" class="relative w-12 h-7 rounded-full bg-slate-200 transition-colors p-0.5 shrink-0">
+            <span id="stages-knob" class="block w-6 h-6 rounded-full bg-white shadow-sm transition-transform"></span>
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-[var(--ios-border)] flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-full bg-[#007AFF]/12 text-[#007AFF] flex items-center justify-center shrink-0">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -174,29 +215,28 @@
               <p class="text-[13px] text-[var(--ios-subtext)]">Switch between iOS Light and Dark theme</p>
             </div>
           </div>
-          <button id="btn-toggle-theme" type="button" class="relative w-12 h-7 rounded-full bg-slate-200 dark:bg-[#34C759] transition-colors p-0.5 shrink-0">
+          <button id="btn-toggle-theme" type="button" class="relative w-12 h-7 rounded-full bg-slate-200 transition-colors p-0.5 shrink-0">
             <span id="theme-knob" class="block w-6 h-6 rounded-full bg-white shadow-sm transition-transform"></span>
           </button>
         </div>
       </div>
 
+      <!-- Firebase Cloud Sync & Backup -->
       <div class="ios-card rounded-3xl p-5 space-y-3.5 text-[13px] leading-relaxed">
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 rounded-full bg-[#007AFF]/12 text-[#007AFF] flex items-center justify-center shrink-0">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           </div>
           <div>
-            <h3 class="text-[15px] font-bold">iPhone Home Screen &amp; Cloud Sync</h3>
-            <p class="text-[var(--ios-subtext)]">Prototype local storage + PWA manifest</p>
+            <h3 class="text-[15px] font-bold">Cloud Sync &amp; Backup</h3>
+            <p class="text-[var(--ios-subtext)]">Pre-configured Firebase Firestore sync</p>
           </div>
         </div>
-        <p class="text-[var(--ios-subtext)]">Edits are saved locally in your browser so you can test the full workflow right now. When hosted on HTTPS (such as Vercel + Supabase), Safari's <strong>Share &gt; Add to Home Screen</strong> installs it full-screen with cross-device sync.</p>
         <div class="pt-2 border-t border-[var(--ios-border)] space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-[#007AFF]">Firebase Firestore Sync</span>
             <span id="fb-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-500/12 text-[var(--ios-subtext)]">Not Connected</span>
           </div>
-          <p class="text-xs text-[var(--ios-subtext)]">Paste your Firebase Web App config JSON (from Firebase Console &gt; Project Settings) to sync initiatives in real time across iPhone and desktop.</p>
           <textarea id="fb-config-input" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40"></textarea>
           <div class="flex flex-wrap gap-2">
             <button id="btn-connect-fb" type="button" class="px-4 py-2 rounded-2xl text-xs font-semibold bg-[#007AFF] text-white">Connect Firebase</button>
@@ -220,9 +260,9 @@
         <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
         <span>Check-In</span>
       </button>
-      <button type="button" data-nav-tab="insights" class="nav-tab-btn flex-1 flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition text-[var(--ios-subtext)] hover:text-[#007AFF]">
-        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-        <span>Insights</span>
+      <button type="button" data-nav-tab="tasks" class="nav-tab-btn flex-1 flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition text-[var(--ios-subtext)] hover:text-[#007AFF]">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>My Tasks</span>
       </button>
       <button type="button" data-nav-tab="settings" class="nav-tab-btn flex-1 flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition text-[var(--ios-subtext)] hover:text-[#007AFF]">
         <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -231,10 +271,9 @@
     </nav>
   </div>
 
-  <!-- FULL-SCREEN NATIVE DETAIL VIEW (No overlay peeking) -->
+  <!-- FULL-SCREEN NATIVE DETAIL VIEW -->
   <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-[var(--ios-bg)] flex flex-col overflow-x-hidden">
     <div class="max-w-lg mx-auto w-full h-full flex flex-col animate-slide-in">
-      <!-- Native iOS Navigation Bar -->
       <div class="ios-glass border-b border-[var(--ios-border)] safe-pt px-4 py-3 flex items-center justify-between gap-3 shrink-0">
         <button id="btn-close-detail" type="button" class="inline-flex items-center gap-1 text-[15px] font-semibold text-[#007AFF] py-1 -ml-1">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -246,7 +285,6 @@
         </div>
       </div>
 
-      <!-- Full-screen Scrollable Content -->
       <div id="detail-body" class="overflow-y-auto overflow-x-hidden p-4 space-y-4 flex-1 safe-pb" style="touch-action: pan-y;">
         <!-- Rendered by JS -->
       </div>
@@ -361,12 +399,12 @@
       </div>
       <div class="space-y-3 text-[13px] text-[var(--ios-subtext)] leading-relaxed">
         <div class="p-3.5 rounded-2xl bg-[var(--ios-card-muted)]">
-          <p class="font-semibold text-[var(--ios-text)] mb-1">Prototype Storage</p>
-          <p>Your edits are saved locally in this browser. Once deployed to Vercel + Supabase, iPhone and desktop will sync automatically.</p>
+          <p class="font-semibold text-[var(--ios-text)] mb-1">Firebase Sync</p>
+          <p>Changes sync automatically across Puneet and Vibha's devices via Firestore.</p>
         </div>
         <div class="p-3.5 rounded-2xl bg-[#007AFF]/8">
-          <p class="font-semibold text-[#007AFF] mb-1">Install on iPhone</p>
-          <p>Open the hosted HTTPS URL in Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong> to launch full-screen with the Pulse icon.</p>
+          <p class="font-semibold text-[#007AFF] mb-1">Active Profile</p>
+          <p>Switch between <strong>Puneet</strong> and <strong>Vibha</strong> in the <strong>Settings</strong> tab to filter <strong>My Tasks</strong>.</p>
         </div>
         <div class="flex flex-wrap gap-2 pt-1">
           <button id="btn-export-json" type="button" class="px-4 py-2 rounded-2xl text-[13px] font-semibold bg-[#007AFF]/12 text-[#007AFF]">Export JSON Backup</button>
@@ -382,6 +420,7 @@
   <script>
     const STAGES = ['Explore', 'Research', 'Prioritize', 'Execute', 'Sustain'];
     const TAGS = ['All', 'Wealth', 'Venture', 'Health', 'Home', 'Creative'];
+    const ASSIGNEES = ['Puneet', 'Vibha', 'Unassigned'];
 
     const TAG_META = {
       Wealth:   { color: '#34C759', bg: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400', ring: '#34C759' },
@@ -391,7 +430,16 @@
       Creative: { color: '#AF52DE', bg: 'bg-purple-500/12 text-purple-600 dark:text-purple-400', ring: '#AF52DE' }
     };
 
+    const ASSIGNEE_BADGE = {
+      Puneet: 'bg-[#007AFF]/12 text-[#007AFF]',
+      Vibha: 'bg-purple-500/12 text-purple-600 dark:text-purple-400',
+      Unassigned: 'bg-slate-500/10 text-[var(--ios-subtext)]'
+    };
+
     const STORAGE_KEY = 'pulse_initiatives_v2';
+    const THEME_KEY = 'pulse_theme_v1';
+    const PROFILE_KEY = 'pulse_profile_v1';
+    const STAGES_KEY = 'pulse_show_stages_v1';
     const FB_CONFIG_KEY = 'pulse_fb_config_v1';
     const DEFAULT_FB_CONFIG = {
       apiKey: "AIzaSyCNWhzkUKfWoiglejSUMLkoIo9pYnXwubA",
@@ -402,7 +450,6 @@
       appId: "1:714482229564:web:8db661a2d2c53dc2c97e39"
     };
     let fbDb = null, fbDocRef = null, fbSetDoc = null, fbGetDoc = null, fbUnsub = null;
-    const THEME_KEY = 'pulse_theme_v1';
 
     function daysAgoISO(days) {
       const d = new Date();
@@ -421,9 +468,9 @@
           goal: 'Build a resilient, tax-efficient global equity and fixed-income portfolio across US, Europe, and India.',
           lastTouchedAt: daysAgoISO(2),
           moves: [
-            { id: 'm1', text: 'Compare Ireland-domiciled vs. US ETFs for dividend withholding tax', kind: 'Question', done: false },
-            { id: 'm2', text: 'Define target allocation split (US / Dev ex-US / India / Bonds)', kind: 'Question', done: false },
-            { id: 'm3', text: 'Shortlist low-cost international brokerage accounts', kind: 'Action', done: true }
+            { id: 'm1', text: 'Compare Ireland-domiciled vs. US ETFs for dividend withholding tax', kind: 'Question', assignee: 'Puneet', done: false },
+            { id: 'm2', text: 'Define target allocation split (US / Dev ex-US / India / Bonds)', kind: 'Question', assignee: 'Puneet', done: false },
+            { id: 'm3', text: 'Shortlist low-cost international brokerage accounts', kind: 'Action', assignee: 'Puneet', done: true }
           ],
           milestones: [
             { id: 'ms1', text: 'Investment thesis & risk tolerance written', done: true },
@@ -445,8 +492,8 @@
           goal: 'Complete a clean, compelling first draft and prepare it for editorial review.',
           lastTouchedAt: daysAgoISO(11),
           moves: [
-            { id: 'm4', text: 'Draft scene-by-scene outline for Chapter 4', kind: 'Action', done: false },
-            { id: 'm5', text: 'Review structural notes on Chapters 1 to 3', kind: 'Action', done: false }
+            { id: 'm4', text: 'Draft scene-by-scene outline for Chapter 4', kind: 'Action', assignee: 'Vibha', done: false },
+            { id: 'm5', text: 'Review structural notes on Chapters 1 to 3', kind: 'Action', assignee: 'Vibha', done: false }
           ],
           milestones: [
             { id: 'ms5', text: 'Core premise & chapter arc locked', done: true },
@@ -469,9 +516,9 @@
           goal: 'Take TNHE from concept to a validated pilot with early customers.',
           lastTouchedAt: daysAgoISO(1),
           moves: [
-            { id: 'm6', text: 'Finalize MVP scope for the first 30-day pilot cohort', kind: 'Action', done: false },
-            { id: 'm7', text: 'Shortlist 5 early-adopter partners to interview this week', kind: 'Action', done: false },
-            { id: 'm8', text: 'Clarify pricing model for pilot vs. ongoing tier', kind: 'Question', done: false }
+            { id: 'm6', text: 'Finalize MVP scope for the first 30-day pilot cohort', kind: 'Action', assignee: 'Puneet', done: false },
+            { id: 'm7', text: 'Shortlist 5 early-adopter partners to interview this week', kind: 'Action', assignee: 'Puneet', done: false },
+            { id: 'm8', text: 'Clarify pricing model for pilot vs. ongoing tier', kind: 'Question', assignee: 'Vibha', done: false }
           ],
           milestones: [
             { id: 'ms10', text: 'Problem & positioning validated with 8 interviews', done: true },
@@ -493,8 +540,8 @@
           goal: 'Upgrade the farmhouse for year-round comfort, reliability, and long-term value for life.',
           lastTouchedAt: daysAgoISO(18),
           moves: [
-            { id: 'm9', text: 'Decide priority: solar backup vs. rainwater harvesting first', kind: 'Question', done: false },
-            { id: 'm10', text: 'Walk property with contractor to inspect roof waterproofing', kind: 'Action', done: false }
+            { id: 'm9', text: 'Decide priority: solar backup vs. rainwater harvesting first', kind: 'Question', assignee: 'Puneet', done: false },
+            { id: 'm10', text: 'Walk property with contractor to inspect roof waterproofing', kind: 'Action', assignee: 'Vibha', done: false }
           ],
           milestones: [
             { id: 'ms14', text: 'Full site audit & priority list ranked', done: false },
@@ -514,8 +561,8 @@
           goal: 'Maintain high energy, strength, and metabolic health through a sustainable weekly routine.',
           lastTouchedAt: daysAgoISO(5),
           moves: [
-            { id: 'm11', text: 'Lock in 3x/week strength + 2x Zone 2 cardio rhythm', kind: 'Action', done: false },
-            { id: 'm12', text: 'Schedule quarterly blood panel & review Vitamin D / B12', kind: 'Action', done: false }
+            { id: 'm11', text: 'Lock in 3x/week strength + 2x Zone 2 cardio rhythm', kind: 'Action', assignee: 'Puneet', done: false },
+            { id: 'm12', text: 'Schedule quarterly blood panel & review Vitamin D / B12', kind: 'Action', assignee: 'Vibha', done: false }
           ],
           milestones: [
             { id: 'ms17', text: 'Baseline bloodwork & VO2 estimate logged', done: true },
@@ -535,7 +582,10 @@
       activeTab: 'initiatives',
       activeTag: 'All',
       sortBy: 'attention',
+      tasksFilter: 'mine',
       showArchived: false,
+      showLifecycleStage: false,
+      currentProfile: 'Puneet',
       selectedId: null,
       editingHeader: false,
       editingMoveId: null,
@@ -554,6 +604,12 @@
           state.darkMode = true;
           document.documentElement.classList.add('dark');
         }
+        const prof = localStorage.getItem(PROFILE_KEY);
+        if (prof === 'Puneet' || prof === 'Vibha') state.currentProfile = prof;
+
+        const stagesPref = localStorage.getItem(STAGES_KEY);
+        state.showLifecycleStage = stagesPref === 'true';
+
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
@@ -595,7 +651,7 @@
             state.initiatives = snap.data().initiatives;
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.initiatives)); } catch (e) {}
             renderList();
-            if (state.activeTab === 'insights') renderInsights();
+            if (state.activeTab === 'tasks') renderTasksTab();
             if (state.selectedId) renderDetail();
           } else {
             fbSetDoc(fbDocRef, { initiatives: state.initiatives, updatedAt: new Date().toISOString() }).catch(() => {});
@@ -621,12 +677,34 @@
       }
     }
 
-    function applyThemeUI() {
+    function applyPreferencesUI() {
       document.documentElement.classList.toggle('dark', state.darkMode);
       const knob = document.getElementById('theme-knob');
-      if (knob) knob.style.transform = state.darkMode ? 'translateX(20px)' : 'translateX(0)';
+      const themeBtn = document.getElementById('btn-toggle-theme');
+      if (knob && themeBtn) {
+        knob.style.transform = state.darkMode ? 'translateX(20px)' : 'translateX(0)';
+        themeBtn.style.backgroundColor = state.darkMode ? '#34C759' : '';
+      }
+
+      const stageKnob = document.getElementById('stages-knob');
+      const stageBtn = document.getElementById('btn-toggle-stages');
+      if (stageKnob && stageBtn) {
+        stageKnob.style.transform = state.showLifecycleStage ? 'translateX(20px)' : 'translateX(0)';
+        stageBtn.style.backgroundColor = state.showLifecycleStage ? '#34C759' : '';
+      }
+
+      document.querySelectorAll('.profile-btn').forEach(btn => {
+        const isCurrent = btn.dataset.selectProfile === state.currentProfile;
+        btn.classList.toggle('bg-[#007AFF]', isCurrent);
+        btn.classList.toggle('text-white', isCurrent);
+        btn.classList.toggle('shadow-xs', isCurrent);
+        btn.classList.toggle('text-[var(--ios-subtext)]', !isCurrent);
+      });
+
       try {
         localStorage.setItem(THEME_KEY, state.darkMode ? 'dark' : 'light');
+        localStorage.setItem(PROFILE_KEY, state.currentProfile);
+        localStorage.setItem(STAGES_KEY, state.showLifecycleStage ? 'true' : 'false');
       } catch (e) { /* ignore */ }
     }
 
@@ -689,11 +767,15 @@
     function switchTab(tab) {
       state.activeTab = tab;
       document.getElementById('tab-initiatives').classList.toggle('hidden', tab !== 'initiatives');
-      document.getElementById('tab-insights').classList.toggle('hidden', tab !== 'insights');
+      document.getElementById('tab-tasks').classList.toggle('hidden', tab !== 'tasks');
       document.getElementById('tab-settings').classList.toggle('hidden', tab !== 'settings');
       document.getElementById('filter-bar').classList.toggle('hidden', tab !== 'initiatives');
 
-      const titles = { initiatives: 'Initiatives', insights: 'Insights', settings: 'Settings' };
+      const titles = {
+        initiatives: 'Initiatives',
+        tasks: `${state.currentProfile}'s Tasks`,
+        settings: 'Settings'
+      };
       document.getElementById('header-title').textContent = titles[tab] || 'Initiatives';
 
       document.querySelectorAll('.nav-tab-btn').forEach(btn => {
@@ -705,7 +787,7 @@
         btn.classList.toggle('font-medium', !isCurrent);
       });
 
-      if (tab === 'insights') renderInsights();
+      if (tab === 'tasks') renderTasksTab();
     }
 
     function renderFilterBar() {
@@ -785,7 +867,7 @@
         if (state.sortBy === 'recent') {
           return new Date(b.lastTouchedAt) - new Date(a.lastTouchedAt);
         }
-        return STAGES.indexOf(a.stage) - STAGES.indexOf(b.stage);
+        return a.title.localeCompare(b.title);
       });
     }
 
@@ -796,6 +878,7 @@
       const msDone = item.milestones.filter(m => m.done).length;
       const msPct = msTotal > 0 ? Math.round((msDone / msTotal) * 100) : 0;
       const nextMove = item.moves.find(m => !m.done);
+      const assignee = nextMove && nextMove.assignee && nextMove.assignee !== 'Unassigned' ? nextMove.assignee : null;
 
       return `
         <article data-open-id="${item.id}" class="ios-card rounded-3xl p-5 active:scale-[0.99] transition cursor-pointer">
@@ -806,7 +889,7 @@
               <div class="flex items-center justify-between gap-2 mb-1.5">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${tagMeta.bg}">${escapeHtml(item.tag)}</span>
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--ios-card-muted)] text-[var(--ios-subtext)]">${escapeHtml(item.stage)}</span>
+                  ${state.showLifecycleStage ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--ios-card-muted)] text-[var(--ios-subtext)]">${escapeHtml(item.stage)}</span>` : ''}
                 </div>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0 tabular-nums ${pulse.pill}">
                   <span class="w-1.5 h-1.5 rounded-full ${pulse.dot}"></span>
@@ -822,9 +905,10 @@
           <!-- Next Move + Quick Log Pill -->
           <div class="mt-3.5 pt-3 border-t border-[var(--ios-border)] flex items-center justify-between gap-3">
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1 text-[11px] uppercase tracking-wider font-bold text-[#007AFF]">
+              <div class="flex items-center gap-1.5 text-[11px] uppercase tracking-wider font-bold text-[#007AFF]">
                 <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                 <span>Next Move</span>
+                ${assignee ? `<span class="normal-case tracking-normal px-2 py-0.2 rounded-full text-[10px] font-semibold ${ASSIGNEE_BADGE[assignee]}">${escapeHtml(assignee)}</span>` : ''}
               </div>
               ${nextMove
                 ? `<p class="text-[14px] font-medium truncate mt-0.5">${nextMove.kind === 'Question' ? '<span class="text-[#007AFF] font-bold">?</span> ' : ''}${escapeHtml(nextMove.text)}</p>`
@@ -887,62 +971,81 @@
       }
     }
 
-    function renderInsights() {
-      const container = document.getElementById('insights-content');
+    function renderTasksTab() {
+      const container = document.getElementById('tasks-content');
       const active = state.initiatives.filter(i => i.status === 'active');
+      const who = state.currentProfile;
 
-      const allLogs = [];
-      state.initiatives.forEach(init => {
-        init.logs.forEach(l => allLogs.push({ ...l, initTitle: init.title, tag: init.tag, initId: init.id }));
+      const grouped = [];
+      let totalCount = 0;
+
+      active.forEach(init => {
+        const matchingMoves = init.moves.filter(m => {
+          if (m.done) return false;
+          if (state.tasksFilter === 'mine') return m.assignee === who;
+          return true;
+        });
+        if (matchingMoves.length > 0) {
+          totalCount += matchingMoves.length;
+          grouped.push({ init, moves: matchingMoves });
+        }
       });
-      allLogs.sort((a, b) => new Date(b.date) - new Date(a.date));
-
-      const stageCounts = STAGES.map(s => ({
-        stage: s,
-        count: active.filter(i => i.stage === s).length
-      }));
 
       container.innerHTML = `
-        <div class="ios-card rounded-3xl p-5">
-          <div class="flex items-center gap-2.5 mb-3.5">
-            ${blueIconBadge('<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>')}
-            <h2 class="text-[14px] font-bold tracking-tight">Lifecycle Distribution</h2>
-          </div>
-          <div class="grid grid-cols-5 gap-2 text-center">
-            ${stageCounts.map(sc => `
-              <div class="rounded-2xl bg-[var(--ios-card-muted)] py-3 px-1">
-                <div class="text-lg font-bold tabular-nums text-[#007AFF]">${sc.count}</div>
-                <div class="text-[11px] font-medium text-[var(--ios-subtext)] mt-0.5">${sc.stage}</div>
+        <!-- Segmented Switch: My Tasks vs Everyone -->
+        <div class="ios-card rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              ${blueIconBadge('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>')}
+              <div>
+                <h2 class="text-[15px] font-bold">${state.tasksFilter === 'mine' ? `${who}'s Next Moves` : 'All Open Next Moves'}</h2>
+                <p class="text-xs text-[var(--ios-subtext)]">${totalCount} open ${totalCount === 1 ? 'item' : 'items'} across ${grouped.length} ${grouped.length === 1 ? 'initiative' : 'initiatives'}</p>
               </div>
-            `).join('')}
+            </div>
+            <button type="button" data-nav-tab="settings" class="text-xs font-semibold text-[#007AFF] px-2.5 py-1 rounded-full bg-[#007AFF]/10">Switch User</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-[var(--ios-card-muted)]">
+            <button type="button" data-tasks-filter="mine" class="py-2 rounded-xl text-xs font-semibold transition ${state.tasksFilter === 'mine' ? 'bg-[#007AFF] text-white shadow-xs' : 'text-[var(--ios-subtext)]'}">${who}'s Tasks</button>
+            <button type="button" data-tasks-filter="all" class="py-2 rounded-xl text-xs font-semibold transition ${state.tasksFilter === 'all' ? 'bg-[#007AFF] text-white shadow-xs' : 'text-[var(--ios-subtext)]'}">All (Puneet &amp; Vibha)</button>
           </div>
         </div>
 
-        <div class="ios-card rounded-3xl p-5">
-          <div class="flex items-center gap-2.5 mb-3.5">
-            ${blueIconBadge('<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>')}
-            <h2 class="text-[14px] font-bold tracking-tight">Recent Pulse Stream</h2>
+        ${grouped.length === 0 ? `
+          <div class="ios-card rounded-3xl p-8 text-center">
+            <p class="text-base font-bold mb-1">All clear for ${escapeHtml(who)}!</p>
+            <p class="text-[13px] text-[var(--ios-subtext)]">Open an initiative to assign a Next Move to ${escapeHtml(who)}.</p>
           </div>
-          <div class="space-y-3.5">
-            ${allLogs.slice(0, 10).map(l => {
-              const d = getDaysSince(l.date);
-              const when = d === 0 ? 'Today' : `${d}d ago`;
-              const meta = TAG_META[l.tag] || { bg: 'bg-slate-500/10 text-slate-600' };
-              return `
-                <div data-open-id="${l.initId}" class="flex items-start gap-3 pb-3.5 border-b border-[var(--ios-border)] last:border-0 last:pb-0 cursor-pointer">
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 mt-0.5 ${meta.bg}">${escapeHtml(l.tag)}</span>
-                  <div class="min-w-0 flex-1">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-[14px] font-semibold truncate">${escapeHtml(l.initTitle)}</span>
-                      <span class="text-xs text-[var(--ios-subtext)] shrink-0 tabular-nums">${when}</span>
+        ` : grouped.map(({ init, moves }) => {
+          const meta = TAG_META[init.tag] || { bg: 'bg-slate-500/10 text-slate-600' };
+          return `
+            <div class="ios-card rounded-3xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--ios-border)]">
+                <button type="button" data-open-id="${init.id}" class="flex items-center gap-2 text-left min-w-0">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${meta.bg}">${escapeHtml(init.tag)}</span>
+                  <span class="text-[15px] font-bold truncate hover:text-[#007AFF]">${escapeHtml(init.title)}</span>
+                </button>
+                <span class="text-xs font-semibold text-[#007AFF] shrink-0 cursor-pointer" data-open-id="${init.id}">Open</span>
+              </div>
+              <div class="space-y-2">
+                ${moves.map(m => {
+                  const whoLabel = m.assignee || 'Unassigned';
+                  return `
+                    <div class="flex items-start gap-3 p-2.5 rounded-2xl bg-[var(--ios-card-muted)]">
+                      <input type="checkbox" data-quick-complete-init="${init.id}" data-quick-complete-move="${m.id}" class="mt-0.5 w-4 h-4 accent-[#34C759] cursor-pointer shrink-0" />
+                      <div class="flex-1 min-w-0">
+                        <p class="text-[14px] font-medium leading-snug">${escapeHtml(m.text)}</p>
+                        <div class="flex items-center gap-1.5 mt-1">
+                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${m.kind === 'Question' ? 'bg-[#007AFF]/12 text-[#007AFF]' : 'bg-slate-500/10 text-[var(--ios-subtext)]'}">${m.kind}</span>
+                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${ASSIGNEE_BADGE[whoLabel] || ASSIGNEE_BADGE.Unassigned}">${escapeHtml(whoLabel)}</span>
+                        </div>
+                      </div>
                     </div>
-                    <p class="text-[13px] text-[var(--ios-subtext)] mt-0.5 leading-relaxed">${escapeHtml(l.text)}</p>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('')}
       `;
     }
 
@@ -983,7 +1086,7 @@
 
       const body = document.getElementById('detail-body');
       body.innerHTML = `
-        <!-- Hero Card (Editable Title, Tag, Goal) -->
+        <!-- Hero Card -->
         <div class="ios-card rounded-3xl p-5">
           ${state.editingHeader ? `
             <form id="edit-header-form" class="space-y-3">
@@ -1024,7 +1127,8 @@
           `}
         </div>
 
-        <!-- Lifecycle Stage Selector -->
+        <!-- Lifecycle Stage Selector (shown only if enabled in Settings) -->
+        ${state.showLifecycleStage ? `
         <section class="ios-card rounded-3xl p-5">
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2.5">
@@ -1044,30 +1148,36 @@
             }).join('')}
           </div>
         </section>
+        ` : ''}
 
-        <!-- Next Moves (Editable) -->
+        <!-- Next Moves (Draggable, Editable, Assignable to Puneet / Vibha) -->
         <section class="ios-card rounded-3xl p-5">
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2.5">
               ${blueIconBadge('<circle cx="12" cy="12" r="10"/><polyline points="12 16 16 12 12 8"/><line x1="8" y1="12" x2="16" y2="12"/>')}
               <div>
                 <h3 class="text-[14px] font-bold tracking-tight">Next Moves</h3>
-                <p class="text-xs text-[var(--ios-subtext)]">1 to 3 immediate steps or questions</p>
+                <p class="text-xs text-[var(--ios-subtext)]">Drag handle to reorder · Tap name to reassign</p>
               </div>
             </div>
-            <span class="text-[13px] font-bold tabular-nums ${openMoves.length >= 3 ? 'text-[#FF9500]' : 'text-[var(--ios-subtext)]'}">${openMoves.length} / 3</span>
+            <span class="text-[13px] font-bold tabular-nums ${openMoves.length >= 3 ? 'text-[#FF9500]' : 'text-[var(--ios-subtext)]'}">${openMoves.length}</span>
           </div>
 
-          <div class="space-y-2.5 mb-3.5">
+          <div id="open-moves-list" class="space-y-2.5 mb-3.5">
             ${openMoves.length === 0 ? `<p class="text-[13px] text-[var(--ios-subtext)] italic py-1">No active next moves. Add one below.</p>` : ''}
             ${openMoves.map(m => state.editingMoveId === m.id ? `
               <form data-save-move-id="${m.id}" class="p-3 rounded-2xl bg-[var(--ios-card-muted)] space-y-2">
                 <input type="text" class="edit-move-input w-full rounded-xl border border-[var(--ios-border)] bg-[var(--ios-card)] px-3 py-2 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" value="${escapeHtml(m.text)}" required />
-                <div class="flex items-center justify-between gap-2">
-                  <select class="edit-move-kind rounded-xl border border-[var(--ios-border)] bg-[var(--ios-card)] px-2.5 py-1.5 text-xs font-semibold">
-                    <option value="Action" ${m.kind === 'Action' ? 'selected' : ''}>Action</option>
-                    <option value="Question" ${m.kind === 'Question' ? 'selected' : ''}>Question</option>
-                  </select>
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex gap-1.5">
+                    <select class="edit-move-kind rounded-xl border border-[var(--ios-border)] bg-[var(--ios-card)] px-2.5 py-1.5 text-xs font-semibold">
+                      <option value="Action" ${m.kind === 'Action' ? 'selected' : ''}>Action</option>
+                      <option value="Question" ${m.kind === 'Question' ? 'selected' : ''}>Question</option>
+                    </select>
+                    <select class="edit-move-assignee rounded-xl border border-[var(--ios-border)] bg-[var(--ios-card)] px-2.5 py-1.5 text-xs font-semibold">
+                      ${ASSIGNEES.map(a => `<option value="${a}" ${(m.assignee || 'Unassigned') === a ? 'selected' : ''}>${a}</option>`).join('')}
+                    </select>
+                  </div>
                   <div class="flex gap-2">
                     <button type="button" data-cancel-edit-move class="text-xs font-semibold text-[var(--ios-subtext)] px-2.5 py-1.5">Cancel</button>
                     <button type="submit" class="text-xs font-semibold bg-[#007AFF] text-white px-3.5 py-1.5 rounded-xl">Save</button>
@@ -1075,13 +1185,21 @@
                 </div>
               </form>
             ` : `
-              <div class="flex items-start gap-3 p-3 rounded-2xl bg-[var(--ios-card-muted)]">
-                <input type="checkbox" data-toggle-move="${m.id}" class="mt-0.5 w-4 h-4 rounded-full accent-[#007AFF] cursor-pointer" />
+              <div data-move-row="${m.id}" class="move-row flex items-start gap-2.5 p-3 rounded-2xl bg-[var(--ios-card-muted)] transition-transform">
+                <button type="button" data-drag-move="${m.id}" aria-label="Drag to reorder" style="touch-action: none;" class="mt-0.5 text-[var(--ios-subtext)] hover:text-[#007AFF] cursor-grab active:cursor-grabbing px-0.5 py-1 shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/></svg>
+                </button>
+                <input type="checkbox" data-toggle-move="${m.id}" class="mt-1 w-4 h-4 rounded-full accent-[#007AFF] cursor-pointer shrink-0" />
                 <div class="flex-1 min-w-0">
                   <p class="text-[14px] font-medium leading-snug">${escapeHtml(m.text)}</p>
-                  <span class="inline-block mt-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${m.kind === 'Question' ? 'bg-[#007AFF]/12 text-[#007AFF]' : 'bg-slate-500/12 text-[var(--ios-subtext)]'}">${m.kind}</span>
+                  <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${m.kind === 'Question' ? 'bg-[#007AFF]/12 text-[#007AFF]' : 'bg-slate-500/12 text-[var(--ios-subtext)]'}">${m.kind}</span>
+                    <button type="button" data-cycle-assignee="${m.id}" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${ASSIGNEE_BADGE[m.assignee || 'Unassigned']} hover:opacity-80 transition">
+                      ${escapeHtml(m.assignee || 'Unassigned')}
+                    </button>
+                  </div>
                 </div>
-                <div class="flex items-center gap-1 shrink-0">
+                <div class="flex items-center gap-0.5 shrink-0">
                   <button type="button" data-edit-move="${m.id}" class="text-[#007AFF] hover:opacity-75 p-1.5" title="Edit move">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                   </button>
@@ -1091,13 +1209,20 @@
             `).join('')}
           </div>
 
-          <form id="add-move-form" class="flex gap-2">
-            <select id="new-move-kind" class="rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3 py-2.5 text-[13px] font-semibold focus:outline-none">
-              <option value="Action">Action</option>
-              <option value="Question">Question</option>
-            </select>
-            <input id="new-move-text" type="text" placeholder="Add next step or question..." class="flex-1 min-w-0 rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3.5 py-2.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/35" required />
-            <button type="submit" class="px-4 py-2.5 rounded-2xl bg-[#007AFF] text-white text-[13px] font-semibold shrink-0">Add</button>
+          <form id="add-move-form" class="space-y-2">
+            <div class="flex gap-2">
+              <input id="new-move-text" type="text" placeholder="Add next step or question..." class="flex-1 min-w-0 rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3.5 py-2.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/35" required />
+              <button type="submit" class="px-4 py-2.5 rounded-2xl bg-[#007AFF] text-white text-[13px] font-semibold shrink-0">Add</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="new-move-kind" class="rounded-xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-2.5 py-1.5 text-xs font-semibold focus:outline-none">
+                <option value="Action">Action</option>
+                <option value="Question">Question</option>
+              </select>
+              <select id="new-move-assignee" class="rounded-xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-2.5 py-1.5 text-xs font-semibold focus:outline-none">
+                ${ASSIGNEES.map(a => `<option value="${a}" ${state.currentProfile === a ? 'selected' : ''}>Assign: ${a}</option>`).join('')}
+              </select>
+            </div>
           </form>
 
           ${doneMoves.length > 0 ? `
@@ -1115,7 +1240,7 @@
           ` : ''}
         </section>
 
-        <!-- Key Milestones (Editable & Deletable) -->
+        <!-- Key Milestones -->
         <section class="ios-card rounded-3xl p-5">
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2.5">
@@ -1148,7 +1273,7 @@
           </form>
         </section>
 
-        <!-- Thinking & Pulse Log (Editable & Deletable) -->
+        <!-- Thinking & Pulse Log -->
         <section class="ios-card rounded-3xl p-5">
           <div class="flex items-center gap-2.5 mb-3">
             ${blueIconBadge('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')}
@@ -1193,6 +1318,68 @@
         </section>
       `;
     }
+
+    // Touch & Mouse Pointer Drag-to-Reorder for Next Moves
+    let dragState = null;
+    document.addEventListener('pointerdown', (e) => {
+      const handle = e.target.closest('[data-drag-move]');
+      if (!handle || !state.selectedId) return;
+      const row = handle.closest('[data-move-row]');
+      const list = document.getElementById('open-moves-list');
+      if (!row || !list) return;
+
+      e.preventDefault();
+      handle.setPointerCapture(e.pointerId);
+      row.classList.add('move-dragging');
+      dragState = {
+        moveId: handle.dataset.dragMove,
+        row,
+        list,
+        startY: e.clientY
+      };
+    });
+
+    document.addEventListener('pointermove', (e) => {
+      if (!dragState) return;
+      const { row, list } = dragState;
+      const rows = Array.from(list.querySelectorAll('[data-move-row]'));
+      const currentIdx = rows.indexOf(row);
+      if (currentIdx === -1) return;
+
+      for (let i = 0; i < rows.length; i++) {
+        if (i === currentIdx) continue;
+        const rect = rows[i].getBoundingClientRect();
+        const midY = rect.top + rect.height / 2;
+        if (i < currentIdx && e.clientY < midY) {
+          list.insertBefore(row, rows[i]);
+          break;
+        } else if (i > currentIdx && e.clientY > midY) {
+          list.insertBefore(row, rows[i].nextSibling);
+          break;
+        }
+      }
+    });
+
+    function finishMoveDrag() {
+      if (!dragState) return;
+      const { row, list } = dragState;
+      row.classList.remove('move-dragging');
+      const newOrderIds = Array.from(list.querySelectorAll('[data-move-row]')).map(el => el.dataset.moveRow);
+      dragState = null;
+
+      const item = state.initiatives.find(i => i.id === state.selectedId);
+      if (!item) return;
+      const openMap = new Map(item.moves.filter(m => !m.done).map(m => [m.id, m]));
+      const reorderedOpen = newOrderIds.map(id => openMap.get(id)).filter(Boolean);
+      const doneMoves = item.moves.filter(m => m.done);
+      item.moves = [...reorderedOpen, ...doneMoves];
+      saveState();
+      renderList();
+      if (state.activeTab === 'tasks') renderTasksTab();
+      showToast('Move order updated');
+    }
+    document.addEventListener('pointerup', finishMoveDrag);
+    document.addEventListener('pointercancel', finishMoveDrag);
 
     function touchInitiative(item, logMessage) {
       item.lastTouchedAt = new Date().toISOString();
@@ -1261,7 +1448,7 @@
             <span class="font-semibold">${pulse.text}</span>
           </div>
           <h4 class="text-lg font-bold">${escapeHtml(item.title)}</h4>
-          <p class="text-[13px] text-[var(--ios-subtext)] mt-0.5">${escapeHtml(item.stage)} stage · ${escapeHtml(item.tag)}</p>
+          <p class="text-[13px] text-[var(--ios-subtext)] mt-0.5">${escapeHtml(item.tag)}</p>
         </div>
         <form id="checkin-step-form" class="space-y-3">
           <textarea id="checkin-note" rows="2" placeholder="What moved this week, or what is blocking it?" class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] p-3 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40"></textarea>
@@ -1292,7 +1479,7 @@
       saveState();
       document.getElementById('sync-modal').classList.add('hidden');
       renderList();
-      if (state.activeTab === 'insights') renderInsights();
+      if (state.activeTab === 'tasks') renderTasksTab();
       showToast('Demo initiatives restored');
     }
 
@@ -1300,6 +1487,22 @@
     document.addEventListener('click', (e) => {
       const navBtn = e.target.closest('[data-nav-tab]');
       if (navBtn) { switchTab(navBtn.dataset.navTab); return; }
+
+      const profBtn = e.target.closest('[data-select-profile]');
+      if (profBtn) {
+        state.currentProfile = profBtn.dataset.selectProfile;
+        applyPreferencesUI();
+        if (state.activeTab === 'tasks') renderTasksTab();
+        showToast(`Switched profile to ${state.currentProfile}`);
+        return;
+      }
+
+      const taskFilterBtn = e.target.closest('[data-tasks-filter]');
+      if (taskFilterBtn) {
+        state.tasksFilter = taskFilterBtn.dataset.tasksFilter;
+        renderTasksTab();
+        return;
+      }
 
       const filterBtn = e.target.closest('[data-filter-tag]');
       if (filterBtn) { state.activeTag = filterBtn.dataset.filterTag; renderList(); return; }
@@ -1309,6 +1512,22 @@
 
       const openCard = e.target.closest('[data-open-id]');
       if (openCard) { openDetail(openCard.dataset.openId); return; }
+
+      const cycleAssigneeBtn = e.target.closest('[data-cycle-assignee]');
+      if (cycleAssigneeBtn && state.selectedId) {
+        const item = state.initiatives.find(i => i.id === state.selectedId);
+        const mv = item?.moves.find(m => m.id === cycleAssigneeBtn.dataset.cycleAssignee);
+        if (mv) {
+          const curIdx = ASSIGNEES.indexOf(mv.assignee || 'Unassigned');
+          mv.assignee = ASSIGNEES[(curIdx + 1) % ASSIGNEES.length];
+          saveState();
+          renderDetail();
+          renderList();
+          if (state.activeTab === 'tasks') renderTasksTab();
+          showToast(`Assigned to ${mv.assignee}`);
+        }
+        return;
+      }
 
       if (e.target.closest('#btn-edit-header')) { state.editingHeader = true; renderDetail(); return; }
       if (e.target.closest('#btn-cancel-edit-header')) { state.editingHeader = false; renderDetail(); return; }
@@ -1397,6 +1616,22 @@
     document.addEventListener('change', (e) => {
       if (e.target.id === 'sort-select') { state.sortBy = e.target.value; renderList(); return; }
 
+      const quickComplete = e.target.closest('[data-quick-complete-move]');
+      if (quickComplete) {
+        const initId = quickComplete.dataset.quickCompleteInit;
+        const moveId = quickComplete.dataset.quickCompleteMove;
+        const item = state.initiatives.find(i => i.id === initId);
+        const mv = item?.moves.find(m => m.id === moveId);
+        if (mv) {
+          mv.done = true;
+          touchInitiative(item, `Completed move: ${mv.text}`);
+          showToast('Completed · Pulse refreshed');
+          renderTasksTab();
+          renderList();
+        }
+        return;
+      }
+
       const moveCheck = e.target.closest('[data-toggle-move]');
       if (moveCheck && state.selectedId) {
         const item = state.initiatives.find(i => i.id === state.selectedId);
@@ -1411,6 +1646,7 @@
           }
           renderDetail();
           renderList();
+          if (state.activeTab === 'tasks') renderTasksTab();
         }
         return;
       }
@@ -1459,13 +1695,16 @@
         const mv = item?.moves.find(m => m.id === e.target.dataset.saveMoveId);
         const newText = e.target.querySelector('.edit-move-input').value.trim();
         const newKind = e.target.querySelector('.edit-move-kind').value;
+        const newAssignee = e.target.querySelector('.edit-move-assignee').value;
         if (mv && newText) {
           mv.text = newText;
           mv.kind = newKind;
+          mv.assignee = newAssignee;
           state.editingMoveId = null;
           saveState();
           renderDetail();
           renderList();
+          if (state.activeTab === 'tasks') renderTasksTab();
           showToast('Move updated');
         }
         return;
@@ -1505,11 +1744,13 @@
         const item = state.initiatives.find(i => i.id === state.selectedId);
         const text = document.getElementById('new-move-text').value.trim();
         const kind = document.getElementById('new-move-kind').value;
+        const assignee = document.getElementById('new-move-assignee').value;
         if (item && text) {
-          item.moves.unshift({ id: 'm-' + Date.now(), text, kind, done: false });
+          item.moves.unshift({ id: 'm-' + Date.now(), text, kind, assignee, done: false });
           touchInitiative(item, null);
           renderDetail();
           renderList();
+          if (state.activeTab === 'tasks') renderTasksTab();
           showToast('Next move added');
         }
         return;
@@ -1581,7 +1822,7 @@
             status: 'active',
             goal,
             lastTouchedAt: now,
-            moves: moveText ? [{ id: 'm-' + Date.now(), text: moveText, kind: 'Action', done: false }] : [],
+            moves: moveText ? [{ id: 'm-' + Date.now(), text: moveText, kind: 'Action', assignee: state.currentProfile, done: false }] : [],
             milestones: [{ id: 'ms-' + Date.now(), text: 'Define key milestones', done: false }],
             logs: [{ id: 'l-' + Date.now(), text: 'Initiative created', date: now }]
           });
@@ -1649,7 +1890,15 @@
 
     document.getElementById('btn-toggle-theme').addEventListener('click', () => {
       state.darkMode = !state.darkMode;
-      applyThemeUI();
+      applyPreferencesUI();
+    });
+
+    document.getElementById('btn-toggle-stages').addEventListener('click', () => {
+      state.showLifecycleStage = !state.showLifecycleStage;
+      applyPreferencesUI();
+      renderList();
+      if (state.selectedId) renderDetail();
+      showToast(state.showLifecycleStage ? 'Lifecycle stages shown' : 'Lifecycle stages hidden');
     });
 
     document.getElementById('btn-connect-fb').addEventListener('click', () => {
@@ -1684,7 +1933,7 @@
     });
 
     loadState();
-    applyThemeUI();
+    applyPreferencesUI();
     renderList();
     try {
       const savedFb = localStorage.getItem(FB_CONFIG_KEY);

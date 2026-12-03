@@ -1,9 +1,21 @@
 {
-  "name": "Pulse · Initiative Tracker",
+  "name": "Pulse \u00b7 Initiative Tracker",
   "short_name": "Pulse",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F2F2F7",
   "theme_color": "#007AFF",
-  "description": "Track key long-horizon initiatives, lifecycle stages, milestones, and momentum."
+  "description": "Track key long-horizon initiatives, lifecycle stages, milestones, and momentum.",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
