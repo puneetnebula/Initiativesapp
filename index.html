@@ -71,6 +71,10 @@
       z-index: 20;
       position: relative;
     }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-fast { animation: spin 0.7s linear infinite; }
     @keyframes slideInRight {
       from { transform: translateX(24px); opacity: 0; }
       to { transform: translateX(0); opacity: 1; }
@@ -90,24 +94,24 @@
     <!-- Native iOS Header -->
     <header class="sticky top-0 z-30 ios-glass border-b border-[var(--ios-border)] safe-pt px-4 pb-3.5">
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#007AFF] to-[#38BDF8] flex items-center justify-center shadow-sm">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#007AFF] to-[#38BDF8] flex items-center justify-center shadow-sm shrink-0">
             <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
               <circle cx="12" cy="12" r="8" stroke-opacity="0.35"></circle>
               <path d="M12 4 A8 8 0 1 1 5.5 16.5"></path>
               <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"></circle>
             </svg>
           </div>
-          <div>
-            <h1 id="header-title" class="text-xl font-bold tracking-tight leading-tight">Initiatives</h1>
-            <button id="btn-sync-info" type="button" class="flex items-center gap-1.5 text-xs text-[var(--ios-subtext)] hover:opacity-80 transition">
-              <span class="w-2 h-2 rounded-full bg-[#34C759] inline-block"></span>
-              <span id="sync-status-label">PWA Prototype · Local Sync</span>
+          <div class="min-w-0">
+            <h1 id="header-title" class="text-xl font-bold tracking-tight leading-tight truncate">Initiatives</h1>
+            <button id="btn-sync-info" type="button" class="flex items-center gap-1.5 text-xs text-[var(--ios-subtext)] hover:opacity-80 transition truncate">
+              <span id="sync-dot" class="w-2 h-2 rounded-full bg-[#34C759] inline-block shrink-0"></span>
+              <span id="sync-status-label" class="truncate">Local Sync · Ready</span>
             </button>
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 shrink-0">
           <button id="btn-weekly-checkin" type="button" class="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#007AFF]/12 text-[#007AFF] hover:bg-[#007AFF]/18 active:scale-95 transition">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             <span>Review</span>
@@ -125,6 +129,12 @@
       </div>
     </header>
 
+    <!-- Pull-to-Refresh Indicator -->
+    <div id="ptr-indicator" class="overflow-hidden transition-all duration-150 flex items-center justify-center gap-2 text-xs font-semibold text-[#007AFF]" style="height: 0px; opacity: 0;">
+      <svg id="ptr-spinner" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+      <span id="ptr-text">Pull to refresh</span>
+    </div>
+
     <!-- TAB 1: INITIATIVES HOME -->
     <section id="tab-initiatives" class="px-4 pt-4 space-y-4 flex-1">
       <!-- Momentum Hero Card -->
@@ -132,14 +142,17 @@
         <!-- Rendered by JS -->
       </div>
 
-      <!-- Sort & Pulse Summary Row -->
+      <!-- Sort, Layout Toggle & Pulse Summary Row -->
       <div class="flex items-center justify-between gap-2 px-1">
-        <div id="pulse-summary" class="flex items-center gap-3 text-[13px] text-[var(--ios-subtext)] flex-wrap">
+        <div id="pulse-summary" class="flex items-center gap-2.5 text-[13px] text-[var(--ios-subtext)] flex-wrap">
           <!-- Rendered by JS -->
         </div>
-        <div class="shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-quick-layout" type="button" aria-label="Toggle Grid or List view" title="Switch List / Grid View" class="w-8 h-8 rounded-xl bg-[var(--ios-card)] border border-[var(--ios-border)] flex items-center justify-center text-[#007AFF] hover:opacity-80 active:scale-95 transition">
+            <!-- Icon updated by JS -->
+          </button>
           <label for="sort-select" class="sr-only">Sort initiatives</label>
-          <select id="sort-select" class="text-[13px] bg-[var(--ios-card)] border border-[var(--ios-border)] rounded-xl px-3 py-1.5 font-semibold focus:outline-none focus:ring-2 focus:ring-[#007AFF]/30">
+          <select id="sort-select" class="text-[13px] bg-[var(--ios-card)] border border-[var(--ios-border)] rounded-xl px-2.5 py-1.5 font-semibold focus:outline-none focus:ring-2 focus:ring-[#007AFF]/30">
             <option value="attention">Needs Attention</option>
             <option value="recent">Recently Touched</option>
             <option value="title">Alphabetical</option>
@@ -147,9 +160,9 @@
         </div>
       </div>
 
-      <!-- Main Initiatives List -->
+      <!-- Main Initiatives List / Grid -->
       <main id="initiatives-list" class="space-y-4">
-        <!-- Cards rendered by JS -->
+        <!-- Cards or Grid Tiles rendered by JS -->
       </main>
 
       <!-- Paused / Completed Section -->
@@ -179,7 +192,7 @@
           </div>
           <div>
             <h2 class="text-[15px] font-bold">Active Profile</h2>
-            <p class="text-[13px] text-[var(--ios-subtext)]">Select who is using this phone for My Tasks</p>
+            <p class="text-[13px] text-[var(--ios-subtext)]">Controls My Tasks and personal visibility</p>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[var(--ios-card-muted)]">
@@ -188,9 +201,25 @@
         </div>
       </div>
 
-      <!-- Display Preferences -->
+      <!-- Home Screen Layout & Display Preferences -->
       <div class="ios-card rounded-3xl p-5 space-y-4">
-        <div class="flex items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-9 h-9 rounded-full bg-[#007AFF]/12 text-[#007AFF] flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            </div>
+            <div>
+              <h2 class="text-[15px] font-bold">Home Screen Layout</h2>
+              <p class="text-[13px] text-[var(--ios-subtext)]">Switch between List View and 2-Column Widget Grid</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[var(--ios-card-muted)]">
+            <button type="button" data-select-layout="list" class="layout-btn py-2 rounded-xl text-[13px] font-semibold transition">List View</button>
+            <button type="button" data-select-layout="grid" class="layout-btn py-2 rounded-xl text-[13px] font-semibold transition">Widget Grid</button>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-[var(--ios-border)] flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-full bg-[#007AFF]/12 text-[#007AFF] flex items-center justify-center shrink-0">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
@@ -265,7 +294,7 @@
         <span>My Tasks</span>
       </button>
       <button type="button" data-nav-tab="settings" class="nav-tab-btn flex-1 flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition text-[var(--ios-subtext)] hover:text-[#007AFF]">
-        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span>Settings</span>
       </button>
     </nav>
@@ -362,13 +391,11 @@
             </select>
           </div>
           <div>
-            <label for="new-stage" class="block text-xs font-semibold text-[var(--ios-subtext)] mb-1">Starting Stage</label>
-            <select id="new-stage" class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3 py-2.5 text-[14px] focus:outline-none">
-              <option value="Explore">Explore</option>
-              <option value="Research">Research</option>
-              <option value="Prioritize">Prioritize</option>
-              <option value="Execute">Execute</option>
-              <option value="Sustain">Sustain</option>
+            <label for="new-visibility" class="block text-xs font-semibold text-[var(--ios-subtext)] mb-1">Visibility</label>
+            <select id="new-visibility" class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3 py-2.5 text-[14px] focus:outline-none">
+              <option value="Shared">Shared (Both)</option>
+              <option value="Puneet">Puneet Only</option>
+              <option value="Vibha">Vibha Only</option>
             </select>
           </div>
         </div>
@@ -400,15 +427,16 @@
       <div class="space-y-3 text-[13px] text-[var(--ios-subtext)] leading-relaxed">
         <div class="p-3.5 rounded-2xl bg-[var(--ios-card-muted)]">
           <p class="font-semibold text-[var(--ios-text)] mb-1">Firebase Sync</p>
-          <p>Changes sync automatically across Puneet and Vibha's devices via Firestore.</p>
+          <p>Changes sync automatically across Puneet and Vibha's devices via Firestore. Pull down on the Initiatives list anytime to force a sync.</p>
         </div>
         <div class="p-3.5 rounded-2xl bg-[#007AFF]/8">
-          <p class="font-semibold text-[#007AFF] mb-1">Active Profile</p>
-          <p>Switch between <strong>Puneet</strong> and <strong>Vibha</strong> in the <strong>Settings</strong> tab to filter <strong>My Tasks</strong>.</p>
+          <p class="font-semibold text-[#007AFF] mb-1">Shared vs. Personal</p>
+          <p>Personal initiatives (<strong>Puneet Only</strong> or <strong>Vibha Only</strong>) appear only when that profile is active in <strong>Settings</strong>.</p>
         </div>
         <div class="flex flex-wrap gap-2 pt-1">
-          <button id="btn-export-json" type="button" class="px-4 py-2 rounded-2xl text-[13px] font-semibold bg-[#007AFF]/12 text-[#007AFF]">Export JSON Backup</button>
-          <button id="btn-reset-demo" type="button" class="px-4 py-2 rounded-2xl text-[13px] font-semibold text-rose-500 bg-rose-500/12">Reset Demo Data</button>
+          <button id="btn-sync-now-modal" type="button" class="px-4 py-2 rounded-2xl text-[13px] font-semibold bg-[#007AFF] text-white">Sync Now</button>
+          <button id="btn-export-json" type="button" class="px-4 py-2 rounded-2xl text-[13px] font-semibold bg-[#007AFF]/12 text-[#007AFF]">Export Backup</button>
+          <button id="btn-reset-demo" type="button" class="px-4 py-2 rounded-2xl text-[13px] font-semibold text-rose-500 bg-rose-500/12">Reset Demo</button>
         </div>
       </div>
     </div>
@@ -421,6 +449,11 @@
     const STAGES = ['Explore', 'Research', 'Prioritize', 'Execute', 'Sustain'];
     const TAGS = ['All', 'Wealth', 'Venture', 'Health', 'Home', 'Creative'];
     const ASSIGNEES = ['Puneet', 'Vibha', 'Unassigned'];
+    const VISIBILITY_OPTIONS = [
+      { value: 'Shared', label: 'Shared' },
+      { value: 'Puneet', label: 'Puneet Only' },
+      { value: 'Vibha', label: 'Vibha Only' }
+    ];
 
     const TAG_META = {
       Wealth:   { color: '#34C759', bg: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400', ring: '#34C759' },
@@ -440,6 +473,7 @@
     const THEME_KEY = 'pulse_theme_v1';
     const PROFILE_KEY = 'pulse_profile_v1';
     const STAGES_KEY = 'pulse_show_stages_v1';
+    const LAYOUT_KEY = 'pulse_home_layout_v1';
     const FB_CONFIG_KEY = 'pulse_fb_config_v1';
     const DEFAULT_FB_CONFIG = {
       apiKey: "AIzaSyCNWhzkUKfWoiglejSUMLkoIo9pYnXwubA",
@@ -464,6 +498,7 @@
           title: 'Global Investment Portfolio',
           tag: 'Wealth',
           stage: 'Research',
+          visibility: 'Shared',
           status: 'active',
           goal: 'Build a resilient, tax-efficient global equity and fixed-income portfolio across US, Europe, and India.',
           lastTouchedAt: daysAgoISO(2),
@@ -488,6 +523,7 @@
           title: 'Writing a Book',
           tag: 'Creative',
           stage: 'Execute',
+          visibility: 'Shared',
           status: 'active',
           goal: 'Complete a clean, compelling first draft and prepare it for editorial review.',
           lastTouchedAt: daysAgoISO(11),
@@ -512,6 +548,7 @@
           title: 'TNHE Launch',
           tag: 'Venture',
           stage: 'Prioritize',
+          visibility: 'Shared',
           status: 'active',
           goal: 'Take TNHE from concept to a validated pilot with early customers.',
           lastTouchedAt: daysAgoISO(1),
@@ -536,6 +573,7 @@
           title: 'Farmhouse Upgrades',
           tag: 'Home',
           stage: 'Explore',
+          visibility: 'Shared',
           status: 'active',
           goal: 'Upgrade the farmhouse for year-round comfort, reliability, and long-term value for life.',
           lastTouchedAt: daysAgoISO(18),
@@ -557,6 +595,7 @@
           title: 'Personal Health & Longevity',
           tag: 'Health',
           stage: 'Sustain',
+          visibility: 'Shared',
           status: 'active',
           goal: 'Maintain high energy, strength, and metabolic health through a sustainable weekly routine.',
           lastTouchedAt: daysAgoISO(5),
@@ -583,9 +622,12 @@
       activeTag: 'All',
       sortBy: 'attention',
       tasksFilter: 'mine',
+      homeLayout: 'list',
       showArchived: false,
       showLifecycleStage: false,
       currentProfile: 'Puneet',
+      lastSyncedAt: null,
+      fbConnected: false,
       selectedId: null,
       editingHeader: false,
       editingMoveId: null,
@@ -596,6 +638,11 @@
       checkinIndex: 0,
       darkMode: false
     };
+
+    function isVisibleToProfile(item) {
+      const vis = item.visibility || 'Shared';
+      return vis === 'Shared' || vis === state.currentProfile;
+    }
 
     function loadState() {
       try {
@@ -610,6 +657,9 @@
         const stagesPref = localStorage.getItem(STAGES_KEY);
         state.showLifecycleStage = stagesPref === 'true';
 
+        const layoutPref = localStorage.getItem(LAYOUT_KEY);
+        if (layoutPref === 'grid' || layoutPref === 'list') state.homeLayout = layoutPref;
+
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
@@ -623,14 +673,32 @@
       saveState();
     }
 
+    function updateSyncLabel() {
+      const lbl = document.getElementById('sync-status-label');
+      if (!lbl) return;
+      const prefix = state.fbConnected ? 'Firebase Live' : 'Local Sync';
+      if (!state.lastSyncedAt) {
+        lbl.textContent = `${prefix} · Ready`;
+        return;
+      }
+      const mins = Math.floor((Date.now() - state.lastSyncedAt) / 60000);
+      const ago = mins <= 0 ? 'just now' : `${mins}m ago`;
+      lbl.textContent = `${prefix} · Synced ${ago}`;
+    }
+
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state.initiatives));
       } catch (e) { /* ignore */ }
       if (fbDocRef && fbSetDoc) {
-        fbSetDoc(fbDocRef, { initiatives: state.initiatives, updatedAt: new Date().toISOString() }).catch((err) => {
-          showToast("Sync error: " + (err.code || "check Firestore rules"));
-        });
+        fbSetDoc(fbDocRef, { initiatives: state.initiatives, updatedAt: new Date().toISOString() })
+          .then(() => {
+            state.lastSyncedAt = Date.now();
+            updateSyncLabel();
+          })
+          .catch((err) => {
+            showToast("Sync error: " + (err.code || "check Firestore rules"));
+          });
       }
     }
 
@@ -647,6 +715,8 @@
         fbDocRef = doc(fbDb, 'pulse_initiatives', 'default_workspace');
         if (fbUnsub) fbUnsub();
         const applySnap = (snap) => {
+          state.lastSyncedAt = Date.now();
+          updateSyncLabel();
           if (snap.exists() && Array.isArray(snap.data().initiatives)) {
             state.initiatives = snap.data().initiatives;
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.initiatives)); } catch (e) {}
@@ -660,17 +730,22 @@
         fbUnsub = onSnapshot(fbDocRef, applySnap, (err) => {
           showToast("Firestore sync error: " + (err.code || err.message));
         });
-        window._pullFromFirebase = async () => {
+        window._pullFromFirebase = async (showNotice = false) => {
           if (!fbDocRef || !fbGetDoc) return;
           try {
             const snap = await fbGetDoc(fbDocRef);
             applySnap(snap);
-          } catch (e) {}
+            if (showNotice) showToast('Synced with Firebase');
+          } catch (e) {
+            if (showNotice) showToast('Could not reach Firebase');
+          }
         };
+        state.fbConnected = true;
+        state.lastSyncedAt = Date.now();
         document.getElementById('fb-badge').textContent = 'Connected';
         document.getElementById('fb-badge').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#34C759]/15 text-[#248A3D]';
         document.getElementById('btn-disconnect-fb').classList.remove('hidden');
-        document.getElementById('sync-status-label').textContent = 'Firebase Cloud Sync · Live';
+        updateSyncLabel();
         if (!silent) showToast('Connected to Firebase Firestore');
       } catch (err) {
         if (!silent) showToast('Firebase connection failed: check config');
@@ -701,10 +776,26 @@
         btn.classList.toggle('text-[var(--ios-subtext)]', !isCurrent);
       });
 
+      document.querySelectorAll('.layout-btn').forEach(btn => {
+        const isCurrent = btn.dataset.selectLayout === state.homeLayout;
+        btn.classList.toggle('bg-[#007AFF]', isCurrent);
+        btn.classList.toggle('text-white', isCurrent);
+        btn.classList.toggle('shadow-xs', isCurrent);
+        btn.classList.toggle('text-[var(--ios-subtext)]', !isCurrent);
+      });
+
+      const quickLayoutBtn = document.getElementById('btn-quick-layout');
+      if (quickLayoutBtn) {
+        quickLayoutBtn.innerHTML = state.homeLayout === 'list'
+          ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>'
+          : '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>';
+      }
+
       try {
         localStorage.setItem(THEME_KEY, state.darkMode ? 'dark' : 'light');
         localStorage.setItem(PROFILE_KEY, state.currentProfile);
         localStorage.setItem(STAGES_KEY, state.showLifecycleStage ? 'true' : 'false');
+        localStorage.setItem(LAYOUT_KEY, state.homeLayout);
       } catch (e) { /* ignore */ }
     }
 
@@ -716,12 +807,12 @@
       const days = getDaysSince(iso);
       const label = days === 0 ? 'Today' : `${days}d`;
       if (days <= 7) {
-        return { level: 'active', text: `Active · ${label}`, dot: 'bg-[#34C759]', pill: 'bg-[#34C759]/12 text-[#248A3D] dark:text-[#30D158]', days };
+        return { level: 'active', text: `Active · ${label}`, short: label, dot: 'bg-[#34C759]', pill: 'bg-[#34C759]/12 text-[#248A3D] dark:text-[#30D158]', days };
       }
       if (days <= 14) {
-        return { level: 'cooling', text: `Cooling · ${label}`, dot: 'bg-[#FF9500]', pill: 'bg-[#FF9500]/14 text-[#C93400] dark:text-[#FF9F0A]', days };
+        return { level: 'cooling', text: `Cooling · ${label}`, short: label, dot: 'bg-[#FF9500]', pill: 'bg-[#FF9500]/14 text-[#C93400] dark:text-[#FF9F0A]', days };
       }
-      return { level: 'stalled', text: `Stalled · ${label}`, dot: 'bg-[#FF3B30]', pill: 'bg-[#FF3B30]/12 text-[#D70015] dark:text-[#FF453A]', days };
+      return { level: 'stalled', text: `Stalled · ${label}`, short: label, dot: 'bg-[#FF3B30]', pill: 'bg-[#FF3B30]/12 text-[#D70015] dark:text-[#FF453A]', days };
     }
 
     function showToast(msg) {
@@ -791,12 +882,13 @@
     }
 
     function renderFilterBar() {
+      const visibleActive = state.initiatives.filter(i => i.status === 'active' && isVisibleToProfile(i));
       const bar = document.getElementById('filter-bar');
       bar.innerHTML = TAGS.map(tag => {
         const isActive = state.activeTag === tag;
         const count = tag === 'All'
-          ? state.initiatives.filter(i => i.status === 'active').length
-          : state.initiatives.filter(i => i.status === 'active' && i.tag === tag).length;
+          ? visibleActive.length
+          : visibleActive.filter(i => i.tag === tag).length;
         return `
           <button type="button" data-filter-tag="${tag}" class="shrink-0 px-4 py-1.5 rounded-full text-[13px] font-semibold transition ${
             isActive
@@ -810,7 +902,7 @@
     }
 
     function renderHeroAndSummary() {
-      const active = state.initiatives.filter(i => i.status === 'active');
+      const active = state.initiatives.filter(i => i.status === 'active' && isVisibleToProfile(i));
       let activeCount = 0, coolingCount = 0, stalledCount = 0;
       let totalMs = 0, doneMs = 0;
 
@@ -871,6 +963,12 @@
       });
     }
 
+    function renderVisibilityBadge(item) {
+      const vis = item.visibility || 'Shared';
+      if (vis === 'Shared') return '';
+      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/12 text-[var(--ios-subtext)]">${vis} Only</span>`;
+    }
+
     function renderInitiativeCard(item) {
       const pulse = getPulseInfo(item.lastTouchedAt);
       const tagMeta = TAG_META[item.tag] || { color: '#007AFF', bg: 'bg-slate-500/10 text-slate-600', ring: '#007AFF' };
@@ -890,6 +988,7 @@
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${tagMeta.bg}">${escapeHtml(item.tag)}</span>
                   ${state.showLifecycleStage ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--ios-card-muted)] text-[var(--ios-subtext)]">${escapeHtml(item.stage)}</span>` : ''}
+                  ${renderVisibilityBadge(item)}
                 </div>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0 tabular-nums ${pulse.pill}">
                   <span class="w-1.5 h-1.5 rounded-full ${pulse.dot}"></span>
@@ -902,7 +1001,6 @@
             </div>
           </div>
 
-          <!-- Next Move + Quick Log Pill -->
           <div class="mt-3.5 pt-3 border-t border-[var(--ios-border)] flex items-center justify-between gap-3">
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 text-[11px] uppercase tracking-wider font-bold text-[#007AFF]">
@@ -924,17 +1022,55 @@
       `;
     }
 
+    function renderWidgetTile(item) {
+      const pulse = getPulseInfo(item.lastTouchedAt);
+      const tagMeta = TAG_META[item.tag] || { color: '#007AFF', bg: 'bg-slate-500/10 text-slate-600', ring: '#007AFF' };
+      const msTotal = item.milestones.length;
+      const msDone = item.milestones.filter(m => m.done).length;
+      const msPct = msTotal > 0 ? Math.round((msDone / msTotal) * 100) : 0;
+      const vis = item.visibility || 'Shared';
+
+      return `
+        <article data-open-id="${item.id}" class="ios-card rounded-3xl p-4 flex flex-col items-center text-center justify-between gap-2.5 active:scale-[0.98] transition cursor-pointer">
+          <div class="w-full flex items-center justify-between gap-1">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${tagMeta.bg}">${escapeHtml(item.tag)}</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold tabular-nums ${pulse.pill}">
+              <span class="w-1.5 h-1.5 rounded-full ${pulse.dot}"></span>
+              ${pulse.short}
+            </span>
+          </div>
+
+          <div class="my-1">
+            ${buildRingSVG(msPct, tagMeta.ring, 60, 6, `${msDone}/${msTotal}`)}
+          </div>
+
+          <div class="w-full min-w-0">
+            <h3 class="text-[14px] font-bold tracking-tight leading-snug line-clamp-2">${escapeHtml(item.title)}</h3>
+            ${vis !== 'Shared' ? `<span class="inline-block mt-1 text-[10px] font-semibold text-[var(--ios-subtext)]">${vis} Only</span>` : ''}
+            ${state.showLifecycleStage ? `<span class="inline-block mt-1 text-[10px] font-medium text-[var(--ios-subtext)]"> · ${escapeHtml(item.stage)}</span>` : ''}
+          </div>
+
+          <button type="button" data-quicklog-id="${item.id}" class="w-full py-1.5 rounded-2xl text-xs font-semibold bg-[#007AFF]/10 text-[#007AFF] hover:bg-[#007AFF]/18 transition">
+            + Pulse
+          </button>
+        </article>
+      `;
+    }
+
     function renderList() {
       renderFilterBar();
       renderHeroAndSummary();
 
       const activeItems = state.initiatives.filter(i =>
-        i.status === 'active' && (state.activeTag === 'All' || i.tag === state.activeTag)
+        i.status === 'active' &&
+        isVisibleToProfile(i) &&
+        (state.activeTag === 'All' || i.tag === state.activeTag)
       );
       const sorted = sortInitiatives(activeItems);
       const listEl = document.getElementById('initiatives-list');
 
       if (sorted.length === 0) {
+        listEl.className = 'space-y-4';
         listEl.innerHTML = `
           <div class="ios-card rounded-3xl p-8 text-center">
             <p class="text-base font-bold mb-1">No active initiatives here</p>
@@ -942,11 +1078,15 @@
             <button type="button" id="btn-empty-new" class="px-5 py-2.5 rounded-full text-[13px] font-semibold bg-[#007AFF] text-white">Create Initiative</button>
           </div>
         `;
+      } else if (state.homeLayout === 'grid') {
+        listEl.className = 'grid grid-cols-2 gap-3';
+        listEl.innerHTML = sorted.map(renderWidgetTile).join('');
       } else {
+        listEl.className = 'space-y-4';
         listEl.innerHTML = sorted.map(renderInitiativeCard).join('');
       }
 
-      const archived = state.initiatives.filter(i => i.status !== 'active');
+      const archived = state.initiatives.filter(i => i.status !== 'active' && isVisibleToProfile(i));
       const archSection = document.getElementById('archived-section');
       const archList = document.getElementById('archived-list');
       const archLabel = document.getElementById('archived-label');
@@ -973,7 +1113,7 @@
 
     function renderTasksTab() {
       const container = document.getElementById('tasks-content');
-      const active = state.initiatives.filter(i => i.status === 'active');
+      const active = state.initiatives.filter(i => i.status === 'active' && isVisibleToProfile(i));
       const who = state.currentProfile;
 
       const grouped = [];
@@ -992,7 +1132,6 @@
       });
 
       container.innerHTML = `
-        <!-- Segmented Switch: My Tasks vs Everyone -->
         <div class="ios-card rounded-3xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2.5">
@@ -1083,6 +1222,7 @@
       const doneMoves = item.moves.filter(m => m.done);
       const msDone = item.milestones.filter(m => m.done).length;
       const msPct = item.milestones.length > 0 ? Math.round((msDone / item.milestones.length) * 100) : 0;
+      const curVis = item.visibility || 'Shared';
 
       const body = document.getElementById('detail-body');
       body.innerHTML = `
@@ -1095,9 +1235,14 @@
                 <button type="button" id="btn-cancel-edit-header" class="text-xs font-semibold text-[var(--ios-subtext)]">Cancel</button>
               </div>
               <input id="edit-title-input" type="text" value="${escapeHtml(item.title)}" class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3.5 py-2.5 text-[16px] font-bold focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" required />
-              <select id="edit-tag-input" class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3.5 py-2.5 text-[14px] font-medium focus:outline-none">
-                ${TAGS.filter(t => t !== 'All').map(t => `<option value="${t}" ${item.tag === t ? 'selected' : ''}>${t}</option>`).join('')}
-              </select>
+              <div class="grid grid-cols-2 gap-2.5">
+                <select id="edit-tag-input" class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3 py-2.5 text-[14px] font-medium focus:outline-none">
+                  ${TAGS.filter(t => t !== 'All').map(t => `<option value="${t}" ${item.tag === t ? 'selected' : ''}>${t}</option>`).join('')}
+                </select>
+                <select id="edit-vis-input" class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3 py-2.5 text-[14px] font-medium focus:outline-none">
+                  ${VISIBILITY_OPTIONS.map(v => `<option value="${v.value}" ${curVis === v.value ? 'selected' : ''}>${v.label}</option>`).join('')}
+                </select>
+              </div>
               <textarea id="edit-goal-input" rows="3" class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3.5 py-2.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" required>${escapeHtml(item.goal)}</textarea>
               <div class="flex justify-end">
                 <button type="submit" class="px-5 py-2.5 rounded-2xl text-[13px] font-semibold bg-[#007AFF] text-white">Save Changes</button>
@@ -1122,12 +1267,21 @@
                 </div>
                 <h2 class="text-[22px] font-bold tracking-tight leading-snug">${escapeHtml(item.title)}</h2>
                 <p class="text-[14px] text-[var(--ios-subtext)] mt-1.5 leading-relaxed">${escapeHtml(item.goal)}</p>
+
+                <!-- Quick Visibility Toggle -->
+                <div class="mt-3 flex items-center gap-1.5 flex-wrap">
+                  ${VISIBILITY_OPTIONS.map(v => `
+                    <button type="button" data-set-vis="${v.value}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${
+                      curVis === v.value ? 'bg-[#007AFF] text-white' : 'bg-[var(--ios-card-muted)] text-[var(--ios-subtext)] hover:opacity-80'
+                    }">${v.label}</button>
+                  `).join('')}
+                </div>
               </div>
             </div>
           `}
         </div>
 
-        <!-- Lifecycle Stage Selector (shown only if enabled in Settings) -->
+        <!-- Lifecycle Stage Selector -->
         ${state.showLifecycleStage ? `
         <section class="ios-card rounded-3xl p-5">
           <div class="flex items-center justify-between mb-3">
@@ -1150,7 +1304,7 @@
         </section>
         ` : ''}
 
-        <!-- Next Moves (Draggable, Editable, Assignable to Puneet / Vibha) -->
+        <!-- Next Moves -->
         <section class="ios-card rounded-3xl p-5">
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2.5">
@@ -1331,12 +1485,7 @@
       e.preventDefault();
       handle.setPointerCapture(e.pointerId);
       row.classList.add('move-dragging');
-      dragState = {
-        moveId: handle.dataset.dragMove,
-        row,
-        list,
-        startY: e.clientY
-      };
+      dragState = { moveId: handle.dataset.dragMove, row, list };
     });
 
     document.addEventListener('pointermove', (e) => {
@@ -1381,6 +1530,57 @@
     document.addEventListener('pointerup', finishMoveDrag);
     document.addEventListener('pointercancel', finishMoveDrag);
 
+    // Pull-to-Refresh on Initiatives Home
+    let ptrStartY = null;
+    let ptrDist = 0;
+    const ptrInd = document.getElementById('ptr-indicator');
+    const ptrText = document.getElementById('ptr-text');
+    const ptrSpinner = document.getElementById('ptr-spinner');
+
+    document.addEventListener('touchstart', (e) => {
+      if (state.activeTab !== 'initiatives' || state.selectedId) return;
+      if (window.scrollY <= 2 && e.touches.length === 1) {
+        ptrStartY = e.touches[0].clientY;
+        ptrDist = 0;
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      if (ptrStartY === null) return;
+      const dy = e.touches[0].clientY - ptrStartY;
+      if (dy > 10 && window.scrollY <= 2) {
+        ptrDist = Math.min(72, dy * 0.45);
+        ptrInd.style.height = `${ptrDist}px`;
+        ptrInd.style.opacity = String(Math.min(1, ptrDist / 42));
+        ptrText.textContent = ptrDist >= 48 ? 'Release to sync' : 'Pull to refresh';
+      } else {
+        ptrDist = 0;
+        ptrInd.style.height = '0px';
+        ptrInd.style.opacity = '0';
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchend', async () => {
+      if (ptrStartY === null) return;
+      ptrStartY = null;
+      if (ptrDist >= 48) {
+        ptrText.textContent = 'Syncing...';
+        ptrSpinner.classList.add('animate-spin-fast');
+        if (window._pullFromFirebase) {
+          await window._pullFromFirebase(true);
+        } else {
+          state.lastSyncedAt = Date.now();
+          updateSyncLabel();
+          renderList();
+          showToast('Refreshed');
+        }
+        ptrSpinner.classList.remove('animate-spin-fast');
+      }
+      ptrDist = 0;
+      ptrInd.style.height = '0px';
+      ptrInd.style.opacity = '0';
+    });
+
     function touchInitiative(item, logMessage) {
       item.lastTouchedAt = new Date().toISOString();
       if (logMessage) {
@@ -1405,7 +1605,7 @@
     }
 
     function openCheckIn() {
-      const active = state.initiatives.filter(i => i.status === 'active');
+      const active = state.initiatives.filter(i => i.status === 'active' && isVisibleToProfile(i));
       const needing = sortInitiatives(active).filter(i => getPulseInfo(i.lastTouchedAt).days >= 8);
       state.checkinQueue = needing.length > 0 ? needing.map(i => i.id) : active.map(i => i.id);
       state.checkinIndex = 0;
@@ -1492,8 +1692,18 @@
       if (profBtn) {
         state.currentProfile = profBtn.dataset.selectProfile;
         applyPreferencesUI();
+        renderList();
         if (state.activeTab === 'tasks') renderTasksTab();
         showToast(`Switched profile to ${state.currentProfile}`);
+        return;
+      }
+
+      const layoutBtn = e.target.closest('[data-select-layout]');
+      if (layoutBtn) {
+        state.homeLayout = layoutBtn.dataset.selectLayout;
+        applyPreferencesUI();
+        renderList();
+        showToast(state.homeLayout === 'grid' ? 'Widget Grid enabled' : 'List View enabled');
         return;
       }
 
@@ -1512,6 +1722,20 @@
 
       const openCard = e.target.closest('[data-open-id]');
       if (openCard) { openDetail(openCard.dataset.openId); return; }
+
+      const visBtn = e.target.closest('[data-set-vis]');
+      if (visBtn && state.selectedId) {
+        const item = state.initiatives.find(i => i.id === state.selectedId);
+        if (item) {
+          item.visibility = visBtn.dataset.setVis;
+          saveState();
+          renderDetail();
+          renderList();
+          if (state.activeTab === 'tasks') renderTasksTab();
+          showToast(`Visibility: ${item.visibility === 'Shared' ? 'Shared' : item.visibility + ' Only'}`);
+        }
+        return;
+      }
 
       const cycleAssigneeBtn = e.target.closest('[data-cycle-assignee]');
       if (cycleAssigneeBtn && state.selectedId) {
@@ -1676,10 +1900,12 @@
         const item = state.initiatives.find(i => i.id === state.selectedId);
         const title = document.getElementById('edit-title-input').value.trim();
         const tag = document.getElementById('edit-tag-input').value;
+        const vis = document.getElementById('edit-vis-input').value;
         const goal = document.getElementById('edit-goal-input').value.trim();
         if (item && title && goal) {
           item.title = title;
           item.tag = tag;
+          item.visibility = vis;
           item.goal = goal;
           state.editingHeader = false;
           saveState();
@@ -1809,7 +2035,7 @@
       if (e.target.id === 'new-form') {
         const title = document.getElementById('new-title').value.trim();
         const tag = document.getElementById('new-tag').value;
-        const stage = document.getElementById('new-stage').value;
+        const visibility = document.getElementById('new-visibility').value;
         const goal = document.getElementById('new-goal').value.trim();
         const moveText = document.getElementById('new-move').value.trim();
         if (title && goal) {
@@ -1818,7 +2044,8 @@
             id: 'init-' + Date.now(),
             title,
             tag,
-            stage,
+            stage: 'Explore',
+            visibility,
             status: 'active',
             goal,
             lastTouchedAt: now,
@@ -1838,6 +2065,12 @@
     });
 
     // Direct Listeners
+    document.getElementById('btn-quick-layout').addEventListener('click', () => {
+      state.homeLayout = state.homeLayout === 'list' ? 'grid' : 'list';
+      applyPreferencesUI();
+      renderList();
+    });
+
     document.getElementById('btn-close-detail').addEventListener('click', closeDetail);
     document.getElementById('btn-pause-initiative').addEventListener('click', () => {
       const item = state.initiatives.find(i => i.id === state.selectedId);
@@ -1882,6 +2115,11 @@
 
     document.getElementById('btn-sync-info').addEventListener('click', () => document.getElementById('sync-modal').classList.remove('hidden'));
     document.getElementById('btn-close-sync').addEventListener('click', () => document.getElementById('sync-modal').classList.add('hidden'));
+    document.getElementById('btn-sync-now-modal').addEventListener('click', () => {
+      document.getElementById('sync-modal').classList.add('hidden');
+      if (window._pullFromFirebase) window._pullFromFirebase(true);
+      else showToast('Local sync active');
+    });
 
     document.getElementById('btn-export-json').addEventListener('click', exportBackup);
     document.getElementById('btn-export-json-tab').addEventListener('click', exportBackup);
@@ -1915,26 +2153,29 @@
     document.getElementById('btn-disconnect-fb').addEventListener('click', () => {
       if (fbUnsub) fbUnsub();
       fbDb = null; fbDocRef = null; fbSetDoc = null; fbUnsub = null;
+      state.fbConnected = false;
       try { localStorage.setItem(FB_CONFIG_KEY, 'disconnected'); } catch (e) {}
       document.getElementById('fb-badge').textContent = 'Not Connected';
       document.getElementById('fb-badge').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-500/12 text-[var(--ios-subtext)]';
       document.getElementById('btn-disconnect-fb').classList.add('hidden');
-      document.getElementById('sync-status-label').textContent = 'PWA Prototype · Local Sync';
+      updateSyncLabel();
       showToast('Disconnected from Firebase');
     });
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && window._pullFromFirebase) {
-        window._pullFromFirebase();
+        window._pullFromFirebase(false);
       }
     });
     window.addEventListener('focus', () => {
-      if (window._pullFromFirebase) window._pullFromFirebase();
+      if (window._pullFromFirebase) window._pullFromFirebase(false);
     });
+    setInterval(updateSyncLabel, 60000);
 
     loadState();
     applyPreferencesUI();
     renderList();
+    updateSyncLabel();
     try {
       const savedFb = localStorage.getItem(FB_CONFIG_KEY);
       if (savedFb !== 'disconnected') {
