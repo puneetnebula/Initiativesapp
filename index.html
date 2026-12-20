@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Pulse" />
   <meta name="theme-color" content="#F2F2F7" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+  <link rel="manifest" href="./manifest.json?v=3" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -111,8 +111,12 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="btn-weekly-checkin" type="button" class="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#007AFF]/12 text-[#007AFF] hover:bg-[#007AFF]/18 active:scale-95 transition">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-open-scratchpad" type="button" aria-label="Quick Scratchpad" title="Quick Scratchpad" class="relative w-9 h-9 rounded-full bg-[var(--ios-card-muted)] border border-[var(--ios-border)] text-[#007AFF] flex items-center justify-center hover:opacity-80 active:scale-95 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span id="scratchpad-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-[#FF9500] text-white rounded-full text-[10px] font-bold flex items-center justify-center tabular-nums">0</span>
+          </button>
+          <button id="btn-weekly-checkin" type="button" class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold bg-[#007AFF]/12 text-[#007AFF] hover:bg-[#007AFF]/18 active:scale-95 transition">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             <span>Review</span>
             <span id="checkin-badge" class="hidden px-1.5 py-0.2 bg-[#FF9500] text-white rounded-full text-[11px] font-bold tabular-nums">0</span>
@@ -222,6 +226,21 @@
         <div class="pt-3 border-t border-[var(--ios-border)] flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-full bg-[#007AFF]/12 text-[#007AFF] flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 18c4 0 5-12 10-12s6 12 10 12"/></svg>
+            </div>
+            <div>
+              <h2 class="text-[15px] font-bold">Show Hill Indicator</h2>
+              <p class="text-[13px] text-[var(--ios-subtext)]">Uphill (figuring it out) vs. Downhill (executing)</p>
+            </div>
+          </div>
+          <button id="btn-toggle-hill" type="button" class="relative w-12 h-7 rounded-full bg-slate-200 transition-colors p-0.5 shrink-0">
+            <span id="hill-knob" class="block w-6 h-6 rounded-full bg-white shadow-sm transition-transform"></span>
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-[var(--ios-border)] flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-[#007AFF]/12 text-[#007AFF] flex items-center justify-center shrink-0">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
             </div>
             <div>
@@ -271,6 +290,17 @@
             <button id="btn-connect-fb" type="button" class="px-4 py-2 rounded-2xl text-xs font-semibold bg-[#007AFF] text-white">Connect Firebase</button>
             <button id="btn-disconnect-fb" type="button" class="hidden px-4 py-2 rounded-2xl text-xs font-semibold bg-rose-500/12 text-rose-600">Disconnect</button>
           </div>
+          <div class="pt-2 border-t border-[var(--ios-border)] flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <p class="text-xs font-semibold">Google Sign-In</p>
+              <p id="auth-status-label" class="text-[11px] text-[var(--ios-subtext)]">Optional · protects per-initiative Firestore docs</p>
+            </div>
+            <div class="flex gap-2">
+              <button id="btn-google-signin" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--ios-card-muted)] border border-[var(--ios-border)] text-[var(--ios-text)] hover:opacity-80 transition">Sign in with Google</button>
+              <button id="btn-google-signout" type="button" class="hidden px-3.5 py-1.5 rounded-full text-xs font-semibold bg-rose-500/12 text-rose-600 hover:opacity-80 transition">Sign out</button>
+            </div>
+          </div>
+          <p class="text-[11px] text-[var(--ios-subtext)]">Storage: <span class="font-mono">initiatives/{id}</span> (auto-migrates from legacy workspace doc).</p>
         </div>
         <div class="flex flex-wrap gap-2 pt-1">
           <button id="btn-export-json-tab" type="button" class="px-4 py-2.5 rounded-2xl text-[13px] font-semibold bg-[#007AFF]/12 text-[#007AFF] hover:bg-[#007AFF]/18 transition">Export JSON Backup</button>
@@ -403,6 +433,23 @@
           <label for="new-goal" class="block text-xs font-semibold text-[var(--ios-subtext)] mb-1">Broad End Goal</label>
           <textarea id="new-goal" rows="2" placeholder="What does success look like in plain words?" class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3.5 py-2.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" required></textarea>
         </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="new-season" class="block text-xs font-semibold text-[var(--ios-subtext)] mb-1">6-Week Season</label>
+            <select id="new-season" class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3 py-2.5 text-[14px] focus:outline-none">
+              <option value="focus">In Focus</option>
+              <option value="simmering" selected>Simmering</option>
+              <option value="parked">Parked</option>
+            </select>
+          </div>
+          <div>
+            <label for="new-hill" class="block text-xs font-semibold text-[var(--ios-subtext)] mb-1">Hill State</label>
+            <select id="new-hill" class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3 py-2.5 text-[14px] focus:outline-none">
+              <option value="uphill" selected>Uphill · Figuring out</option>
+              <option value="downhill">Downhill · Executing</option>
+            </select>
+          </div>
+        </div>
         <div>
           <label for="new-move" class="block text-xs font-semibold text-[var(--ios-subtext)] mb-1">First Next Move (Optional)</label>
           <input id="new-move" type="text" placeholder="e.g., List 3 open questions to explore" class="w-full rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3.5 py-2.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" />
@@ -442,6 +489,33 @@
     </div>
   </div>
 
+  <!-- Quick Scratchpad Modal (PUL-07) -->
+  <div id="scratchpad-modal" class="fixed inset-0 z-[55] hidden bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="ios-card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up safe-pb max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-[#007AFF]/12 text-[#007AFF] flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#007AFF]">Inbox</p>
+            <h3 class="text-base font-bold">Quick Scratchpad</h3>
+          </div>
+        </div>
+        <button id="btn-close-scratchpad" type="button" class="w-8 h-8 rounded-full bg-[var(--ios-card-muted)] text-[var(--ios-subtext)] flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <form id="scratchpad-form" class="flex gap-2 mb-3 shrink-0">
+        <input id="scratchpad-input" type="text" placeholder="Capture a stray thought fast..." class="flex-1 min-w-0 rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3.5 py-2.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40" required />
+        <button type="submit" class="px-4 py-2.5 rounded-2xl bg-[#007AFF] text-white text-[13px] font-semibold shrink-0">Save</button>
+      </form>
+      <div id="scratchpad-list" class="overflow-y-auto space-y-2.5 flex-1 pr-0.5">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] hidden bg-zinc-900/95 text-white text-[13px] font-semibold px-4 py-2.5 rounded-full shadow-lg"></div>
 
@@ -469,10 +543,24 @@
       Unassigned: 'bg-slate-500/10 text-[var(--ios-subtext)]'
     };
 
+    const FOCUS_CAP = 3;
+    const SEASON_OPTIONS = [
+      { value: 'focus', label: 'In Focus', pill: 'bg-[#007AFF]/12 text-[#007AFF]' },
+      { value: 'simmering', label: 'Simmering', pill: 'bg-amber-500/12 text-amber-700 dark:text-amber-400' },
+      { value: 'parked', label: 'Parked', pill: 'bg-slate-500/12 text-[var(--ios-subtext)]' }
+    ];
+    const HILL_OPTIONS = [
+      { value: 'uphill', label: 'Uphill', desc: 'Figuring it out' },
+      { value: 'downhill', label: 'Downhill', desc: 'Executing' }
+    ];
+
     const STORAGE_KEY = 'pulse_initiatives_v2';
+    const SCRATCHPAD_KEY = 'pulse_scratchpad_v1';
+    const LAST_VIEWED_KEY = 'pulse_last_viewed_v1';
     const THEME_KEY = 'pulse_theme_v1';
     const PROFILE_KEY = 'pulse_profile_v1';
     const STAGES_KEY = 'pulse_show_stages_v1';
+    const HILL_KEY = 'pulse_show_hill_v1';
     const LAYOUT_KEY = 'pulse_home_layout_v1';
     const FB_CONFIG_KEY = 'pulse_fb_config_v1';
     const DEFAULT_FB_CONFIG = {
@@ -483,7 +571,8 @@
       messagingSenderId: "714482229564",
       appId: "1:714482229564:web:8db661a2d2c53dc2c97e39"
     };
-    let fbDb = null, fbDocRef = null, fbSetDoc = null, fbGetDoc = null, fbUnsub = null;
+    let fbDb = null, fbColRef = null, fbDocFn = null, fbSetDoc = null, fbGetDoc = null, fbGetDocs = null, fbDeleteDoc = null, fbMetaRef = null, fbLegacyRef = null, fbUnsub = null, fbMetaUnsub = null;
+    let fbAuth = null, fbAuthMod = null, fbUser = null;
 
     function daysAgoISO(days) {
       const d = new Date();
@@ -500,8 +589,14 @@
           stage: 'Research',
           visibility: 'Shared',
           status: 'active',
+          seasonStatus: 'focus',
+          hillState: 'uphill',
           goal: 'Build a resilient, tax-efficient global equity and fixed-income portfolio across US, Europe, and India.',
           lastTouchedAt: daysAgoISO(2),
+          lastUpdatedBy: 'Puneet',
+          lastUpdatedAt: daysAgoISO(2),
+          lastChangeSummary: 'Logged ETF withholding tax note',
+          links: [],
           moves: [
             { id: 'm1', text: 'Compare Ireland-domiciled vs. US ETFs for dividend withholding tax', kind: 'Question', assignee: 'Puneet', done: false },
             { id: 'm2', text: 'Define target allocation split (US / Dev ex-US / India / Bonds)', kind: 'Question', assignee: 'Puneet', done: false },
@@ -525,8 +620,14 @@
           stage: 'Execute',
           visibility: 'Shared',
           status: 'active',
+          seasonStatus: 'focus',
+          hillState: 'downhill',
           goal: 'Complete a clean, compelling first draft and prepare it for editorial review.',
           lastTouchedAt: daysAgoISO(11),
+          lastUpdatedBy: 'Vibha',
+          lastUpdatedAt: daysAgoISO(11),
+          lastChangeSummary: 'Updated Chapter 3 pacing note',
+          links: [],
           moves: [
             { id: 'm4', text: 'Draft scene-by-scene outline for Chapter 4', kind: 'Action', assignee: 'Vibha', done: false },
             { id: 'm5', text: 'Review structural notes on Chapters 1 to 3', kind: 'Action', assignee: 'Vibha', done: false }
@@ -550,8 +651,14 @@
           stage: 'Prioritize',
           visibility: 'Shared',
           status: 'active',
+          seasonStatus: 'focus',
+          hillState: 'uphill',
           goal: 'Take TNHE from concept to a validated pilot with early customers.',
           lastTouchedAt: daysAgoISO(1),
+          lastUpdatedBy: 'Puneet',
+          lastUpdatedAt: daysAgoISO(1),
+          lastChangeSummary: 'Added onboarding discovery note',
+          links: [],
           moves: [
             { id: 'm6', text: 'Finalize MVP scope for the first 30-day pilot cohort', kind: 'Action', assignee: 'Puneet', done: false },
             { id: 'm7', text: 'Shortlist 5 early-adopter partners to interview this week', kind: 'Action', assignee: 'Puneet', done: false },
@@ -575,8 +682,14 @@
           stage: 'Explore',
           visibility: 'Shared',
           status: 'active',
+          seasonStatus: 'parked',
+          hillState: 'uphill',
           goal: 'Upgrade the farmhouse for year-round comfort, reliability, and long-term value for life.',
           lastTouchedAt: daysAgoISO(18),
+          lastUpdatedBy: 'Vibha',
+          lastUpdatedAt: daysAgoISO(18),
+          lastChangeSummary: 'Noted east garden drainage issue',
+          links: [],
           moves: [
             { id: 'm9', text: 'Decide priority: solar backup vs. rainwater harvesting first', kind: 'Question', assignee: 'Puneet', done: false },
             { id: 'm10', text: 'Walk property with contractor to inspect roof waterproofing', kind: 'Action', assignee: 'Vibha', done: false }
@@ -597,8 +710,14 @@
           stage: 'Sustain',
           visibility: 'Shared',
           status: 'active',
+          seasonStatus: 'simmering',
+          hillState: 'downhill',
           goal: 'Maintain high energy, strength, and metabolic health through a sustainable weekly routine.',
           lastTouchedAt: daysAgoISO(5),
+          lastUpdatedBy: 'Puneet',
+          lastUpdatedAt: daysAgoISO(5),
+          lastChangeSummary: 'Logged 4/4 morning workout week',
+          links: [],
           moves: [
             { id: 'm11', text: 'Lock in 3x/week strength + 2x Zone 2 cardio rhythm', kind: 'Action', assignee: 'Puneet', done: false },
             { id: 'm12', text: 'Schedule quarterly blood panel & review Vitamin D / B12', kind: 'Action', assignee: 'Vibha', done: false }
@@ -618,6 +737,8 @@
 
     let state = {
       initiatives: [],
+      scratchpad: [],
+      lastViewedByProfile: { Puneet: {}, Vibha: {} },
       activeTab: 'initiatives',
       activeTag: 'All',
       sortBy: 'attention',
@@ -625,6 +746,7 @@
       homeLayout: 'list',
       showArchived: false,
       showLifecycleStage: false,
+      showHillIndicator: true,
       currentProfile: 'Puneet',
       lastSyncedAt: null,
       fbConnected: false,
@@ -638,6 +760,63 @@
       checkinIndex: 0,
       darkMode: false
     };
+
+    function normalizeInitiative(item) {
+      return {
+        ...item,
+        visibility: item.visibility || 'Shared',
+        seasonStatus: item.seasonStatus || 'simmering',
+        hillState: item.hillState || 'uphill',
+        links: Array.isArray(item.links) ? item.links : [],
+        moves: Array.isArray(item.moves) ? item.moves : [],
+        milestones: Array.isArray(item.milestones) ? item.milestones : [],
+        logs: Array.isArray(item.logs) ? item.logs : [],
+        lastUpdatedBy: item.lastUpdatedBy || null,
+        lastUpdatedAt: item.lastUpdatedAt || item.lastTouchedAt || new Date().toISOString(),
+        lastChangeSummary: item.lastChangeSummary || ''
+      };
+    }
+
+    function markChanged(item, summary) {
+      if (!item) return;
+      item.lastUpdatedBy = state.currentProfile;
+      item.lastUpdatedAt = new Date().toISOString();
+      if (summary) item.lastChangeSummary = summary;
+      if (!state.lastViewedByProfile[state.currentProfile]) state.lastViewedByProfile[state.currentProfile] = {};
+      state.lastViewedByProfile[state.currentProfile][item.id] = item.lastUpdatedAt;
+      try { localStorage.setItem(LAST_VIEWED_KEY, JSON.stringify(state.lastViewedByProfile)); } catch (e) {}
+    }
+
+    function getWhatChanged(item) {
+      if (!item || !item.lastUpdatedBy || !item.lastUpdatedAt) return null;
+      if (item.lastUpdatedBy === state.currentProfile) return null;
+      const seenAt = (state.lastViewedByProfile[state.currentProfile] || {})[item.id];
+      if (seenAt && new Date(seenAt).getTime() >= new Date(item.lastUpdatedAt).getTime()) return null;
+      const diffMs = Math.max(0, Date.now() - new Date(item.lastUpdatedAt).getTime());
+      const mins = Math.floor(diffMs / 60000);
+      const hrs = Math.floor(mins / 60);
+      const days = Math.floor(hrs / 24);
+      const ago = mins < 1 ? 'now' : mins < 60 ? `${mins}m` : hrs < 24 ? `${hrs}h` : `${days}d`;
+      return { author: item.lastUpdatedBy, summary: item.lastChangeSummary || 'Updated initiative', ago };
+    }
+
+    function markViewed(item) {
+      if (!item) return;
+      if (!state.lastViewedByProfile[state.currentProfile]) state.lastViewedByProfile[state.currentProfile] = {};
+      state.lastViewedByProfile[state.currentProfile][item.id] = new Date().toISOString();
+      try { localStorage.setItem(LAST_VIEWED_KEY, JSON.stringify(state.lastViewedByProfile)); } catch (e) {}
+    }
+
+    function formatSafeUrl(url) {
+      const trimmed = String(url || '').trim();
+      if (!trimmed) return '';
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return 'https://' + trimmed;
+    }
+
+    function getFocusCount() {
+      return state.initiatives.filter(i => i.status === 'active' && isVisibleToProfile(i) && (i.seasonStatus || 'simmering') === 'focus').length;
+    }
 
     function isVisibleToProfile(item) {
       const vis = item.visibility || 'Shared';
@@ -657,19 +836,36 @@
         const stagesPref = localStorage.getItem(STAGES_KEY);
         state.showLifecycleStage = stagesPref === 'true';
 
+        const hillPref = localStorage.getItem(HILL_KEY);
+        state.showHillIndicator = hillPref === null ? true : hillPref === 'true';
+
         const layoutPref = localStorage.getItem(LAYOUT_KEY);
         if (layoutPref === 'grid' || layoutPref === 'list') state.homeLayout = layoutPref;
+
+        const viewedRaw = localStorage.getItem(LAST_VIEWED_KEY);
+        if (viewedRaw) {
+          const parsedV = JSON.parse(viewedRaw);
+          if (parsedV && typeof parsedV === 'object') {
+            state.lastViewedByProfile = { Puneet: parsedV.Puneet || {}, Vibha: parsedV.Vibha || {} };
+          }
+        }
+
+        const spRaw = localStorage.getItem(SCRATCHPAD_KEY);
+        if (spRaw) {
+          const parsedSp = JSON.parse(spRaw);
+          if (Array.isArray(parsedSp)) state.scratchpad = parsedSp;
+        }
 
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            state.initiatives = parsed;
+            state.initiatives = parsed.map(normalizeInitiative);
             return;
           }
         }
       } catch (e) { /* fallback */ }
-      state.initiatives = getSeedData();
+      state.initiatives = getSeedData().map(normalizeInitiative);
       saveState();
     }
 
@@ -686,67 +882,165 @@
       lbl.textContent = `${prefix} · Synced ${ago}`;
     }
 
-    function saveState() {
+    function saveScratchpad() {
+      try {
+        localStorage.setItem(SCRATCHPAD_KEY, JSON.stringify(state.scratchpad));
+      } catch (e) { /* ignore */ }
+      if (fbMetaRef && fbSetDoc) {
+        fbSetDoc(fbMetaRef, { items: state.scratchpad, updatedAt: new Date().toISOString() })
+          .then(() => { state.lastSyncedAt = Date.now(); updateSyncLabel(); })
+          .catch(() => {});
+      }
+      updateScratchpadBadge();
+    }
+
+    function saveInitiativeDoc(item) {
+      if (!item || !fbDb || !fbDocFn || !fbSetDoc) return;
+      const docRef = fbDocFn(fbDb, 'initiatives', item.id);
+      fbSetDoc(docRef, { ...item, syncedAt: new Date().toISOString() })
+        .then(() => { state.lastSyncedAt = Date.now(); updateSyncLabel(); })
+        .catch((err) => showToast("Sync error: " + (err.code || "check Firestore rules")));
+    }
+
+    function deleteInitiativeDoc(id) {
+      if (!id || !fbDb || !fbDocFn || !fbDeleteDoc) return;
+      fbDeleteDoc(fbDocFn(fbDb, 'initiatives', id))
+        .then(() => { state.lastSyncedAt = Date.now(); updateSyncLabel(); })
+        .catch(() => {});
+    }
+
+    function saveState(changedItemId = null) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state.initiatives));
       } catch (e) { /* ignore */ }
-      if (fbDocRef && fbSetDoc) {
-        fbSetDoc(fbDocRef, { initiatives: state.initiatives, updatedAt: new Date().toISOString() })
-          .then(() => {
-            state.lastSyncedAt = Date.now();
-            updateSyncLabel();
-          })
-          .catch((err) => {
-            showToast("Sync error: " + (err.code || "check Firestore rules"));
-          });
+      if (fbDb && fbDocFn && fbSetDoc) {
+        const targetId = changedItemId || state.selectedId;
+        if (targetId) {
+          const item = state.initiatives.find(i => i.id === targetId);
+          if (item) {
+            saveInitiativeDoc(item);
+            return;
+          }
+        }
+        Promise.all(state.initiatives.map(item => fbSetDoc(fbDocFn(fbDb, 'initiatives', item.id), { ...item, syncedAt: new Date().toISOString() })))
+          .then(() => { state.lastSyncedAt = Date.now(); updateSyncLabel(); })
+          .catch((err) => showToast("Sync error: " + (err.code || "check Firestore rules")));
+      }
+    }
+
+    function updateAuthUI() {
+      const lbl = document.getElementById('auth-status-label');
+      const signInBtn = document.getElementById('btn-google-signin');
+      const signOutBtn = document.getElementById('btn-google-signout');
+      if (!lbl || !signInBtn || !signOutBtn) return;
+      if (fbUser) {
+        lbl.textContent = `Signed in as ${fbUser.email || fbUser.displayName || 'Google user'}`;
+        signInBtn.classList.add('hidden');
+        signOutBtn.classList.remove('hidden');
+      } else {
+        lbl.textContent = 'Optional · protects per-initiative Firestore docs';
+        signInBtn.classList.remove('hidden');
+        signOutBtn.classList.add('hidden');
       }
     }
 
     async function connectFirebase(cfgObj, silent = false) {
       try {
-        const [{ initializeApp, getApps }, { getFirestore, doc, setDoc, getDoc, onSnapshot }] = await Promise.all([
+        const [{ initializeApp, getApps }, fsMod, authMod] = await Promise.all([
           import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
-          import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')
+          import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js'),
+          import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js')
         ]);
+        const { getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot } = fsMod;
+        fbAuthMod = authMod;
         const app = getApps().length ? getApps()[0] : initializeApp(cfgObj);
         fbDb = getFirestore(app);
+        fbDocFn = doc;
         fbSetDoc = setDoc;
         fbGetDoc = getDoc;
-        fbDocRef = doc(fbDb, 'pulse_initiatives', 'default_workspace');
+        fbGetDocs = getDocs;
+        fbDeleteDoc = deleteDoc;
+        fbColRef = collection(fbDb, 'initiatives');
+        fbMetaRef = doc(fbDb, 'workspace_meta', 'scratchpad');
+        fbLegacyRef = doc(fbDb, 'pulse_initiatives', 'default_workspace');
+
+        try {
+          fbAuth = authMod.getAuth(app);
+          authMod.onAuthStateChanged(fbAuth, (user) => {
+            fbUser = user || null;
+            updateAuthUI();
+          });
+        } catch (e) { /* auth optional */ }
+
         if (fbUnsub) fbUnsub();
-        const applySnap = (snap) => {
+        if (fbMetaUnsub) fbMetaUnsub();
+
+        let didMigrationCheck = false;
+        const applyColSnap = async (snap) => {
           state.lastSyncedAt = Date.now();
           updateSyncLabel();
-          if (snap.exists() && Array.isArray(snap.data().initiatives)) {
-            state.initiatives = snap.data().initiatives;
+          if (!snap.empty) {
+            const loaded = [];
+            snap.forEach(d => loaded.push(normalizeInitiative({ ...d.data(), id: d.id })));
+            state.initiatives = loaded;
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.initiatives)); } catch (e) {}
             renderList();
             if (state.activeTab === 'tasks') renderTasksTab();
             if (state.selectedId) renderDetail();
-          } else {
-            fbSetDoc(fbDocRef, { initiatives: state.initiatives, updatedAt: new Date().toISOString() }).catch(() => {});
+          } else if (!didMigrationCheck) {
+            didMigrationCheck = true;
+            try {
+              const legacySnap = await fbGetDoc(fbLegacyRef);
+              if (legacySnap.exists() && Array.isArray(legacySnap.data().initiatives) && legacySnap.data().initiatives.length > 0) {
+                const migrated = legacySnap.data().initiatives.map(normalizeInitiative);
+                state.initiatives = migrated;
+                await Promise.all(migrated.map(item => fbSetDoc(fbDocFn(fbDb, 'initiatives', item.id), { ...item, migratedFromLegacy: true, syncedAt: new Date().toISOString() })));
+                showToast('Migrated workspace to per-initiative docs');
+              } else {
+                await Promise.all(state.initiatives.map(item => fbSetDoc(fbDocFn(fbDb, 'initiatives', item.id), { ...item, syncedAt: new Date().toISOString() })));
+              }
+            } catch (e) { /* ignore migration error */ }
           }
         };
-        fbUnsub = onSnapshot(fbDocRef, applySnap, (err) => {
+
+        fbUnsub = onSnapshot(fbColRef, applyColSnap, (err) => {
           showToast("Firestore sync error: " + (err.code || err.message));
         });
+
+        fbMetaUnsub = onSnapshot(fbMetaRef, (snap) => {
+          if (snap.exists() && Array.isArray(snap.data().items)) {
+            state.scratchpad = snap.data().items;
+            try { localStorage.setItem(SCRATCHPAD_KEY, JSON.stringify(state.scratchpad)); } catch (e) {}
+            updateScratchpadBadge();
+            if (!document.getElementById('scratchpad-modal').classList.contains('hidden')) renderScratchpad();
+          }
+        }, () => {});
+
         window._pullFromFirebase = async (showNotice = false) => {
-          if (!fbDocRef || !fbGetDoc) return;
+          if (!fbColRef || !fbGetDocs) return;
           try {
-            const snap = await fbGetDoc(fbDocRef);
-            applySnap(snap);
+            const snap = await fbGetDocs(fbColRef);
+            await applyColSnap(snap);
+            if (fbMetaRef && fbGetDoc) {
+              const metaSnap = await fbGetDoc(fbMetaRef);
+              if (metaSnap.exists() && Array.isArray(metaSnap.data().items)) {
+                state.scratchpad = metaSnap.data().items;
+                updateScratchpadBadge();
+              }
+            }
             if (showNotice) showToast('Synced with Firebase');
           } catch (e) {
             if (showNotice) showToast('Could not reach Firebase');
           }
         };
+
         state.fbConnected = true;
         state.lastSyncedAt = Date.now();
         document.getElementById('fb-badge').textContent = 'Connected';
         document.getElementById('fb-badge').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#34C759]/15 text-[#248A3D]';
         document.getElementById('btn-disconnect-fb').classList.remove('hidden');
         updateSyncLabel();
-        if (!silent) showToast('Connected to Firebase Firestore');
+        if (!silent) showToast('Connected to Firebase (Split Docs)');
       } catch (err) {
         if (!silent) showToast('Firebase connection failed: check config');
       }
@@ -759,6 +1053,13 @@
       if (knob && themeBtn) {
         knob.style.transform = state.darkMode ? 'translateX(20px)' : 'translateX(0)';
         themeBtn.style.backgroundColor = state.darkMode ? '#34C759' : '';
+      }
+
+      const hillKnob = document.getElementById('hill-knob');
+      const hillBtn = document.getElementById('btn-toggle-hill');
+      if (hillKnob && hillBtn) {
+        hillKnob.style.transform = state.showHillIndicator ? 'translateX(20px)' : 'translateX(0)';
+        hillBtn.style.backgroundColor = state.showHillIndicator ? '#34C759' : '';
       }
 
       const stageKnob = document.getElementById('stages-knob');
@@ -795,6 +1096,7 @@
         localStorage.setItem(THEME_KEY, state.darkMode ? 'dark' : 'light');
         localStorage.setItem(PROFILE_KEY, state.currentProfile);
         localStorage.setItem(STAGES_KEY, state.showLifecycleStage ? 'true' : 'false');
+        localStorage.setItem(HILL_KEY, state.showHillIndicator ? 'true' : 'false');
         localStorage.setItem(LAYOUT_KEY, state.homeLayout);
       } catch (e) { /* ignore */ }
     }
@@ -883,19 +1185,25 @@
 
     function renderFilterBar() {
       const visibleActive = state.initiatives.filter(i => i.status === 'active' && isVisibleToProfile(i));
+      const filters = ['Focus', ...TAGS];
       const bar = document.getElementById('filter-bar');
-      bar.innerHTML = TAGS.map(tag => {
+      bar.innerHTML = filters.map(tag => {
         const isActive = state.activeTag === tag;
-        const count = tag === 'All'
-          ? visibleActive.length
-          : visibleActive.filter(i => i.tag === tag).length;
+        const count = tag === 'Focus'
+          ? visibleActive.filter(i => (i.seasonStatus || 'simmering') === 'focus').length
+          : tag === 'All'
+            ? visibleActive.length
+            : visibleActive.filter(i => i.tag === tag).length;
+        const activeStyle = tag === 'Focus' && isActive
+          ? 'bg-[#007AFF] text-white shadow-xs'
+          : isActive
+            ? 'bg-[#007AFF] text-white shadow-xs'
+            : tag === 'Focus'
+              ? 'bg-[#007AFF]/12 text-[#007AFF] hover:bg-[#007AFF]/18'
+              : 'bg-[var(--ios-card-muted)] text-[var(--ios-subtext)] hover:opacity-80';
         return `
-          <button type="button" data-filter-tag="${tag}" class="shrink-0 px-4 py-1.5 rounded-full text-[13px] font-semibold transition ${
-            isActive
-              ? 'bg-[#007AFF] text-white shadow-xs'
-              : 'bg-[var(--ios-card-muted)] text-[var(--ios-subtext)] hover:opacity-80'
-          }">
-            ${tag}${count > 0 ? ` <span class="opacity-75 ml-0.5 tabular-nums">${count}</span>` : ''}
+          <button type="button" data-filter-tag="${tag}" class="shrink-0 px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition ${activeStyle}">
+            ${tag === 'Focus' ? 'Focus' : tag}${count > 0 ? ` <span class="opacity-75 ml-0.5 tabular-nums">${count}</span>` : ''}
           </button>
         `;
       }).join('');
@@ -915,6 +1223,8 @@
         doneMs += i.milestones.filter(m => m.done).length;
       });
 
+      const focusCount = active.filter(i => (i.seasonStatus || 'simmering') === 'focus').length;
+      const overCap = focusCount > FOCUS_CAP;
       const momentumPct = active.length > 0 ? Math.round((activeCount / active.length) * 100) : 0;
       const hero = document.getElementById('momentum-hero');
       hero.innerHTML = `
@@ -926,7 +1236,7 @@
               <p class="text-[11px] font-bold uppercase tracking-wider text-[#007AFF]">Weekly Momentum</p>
             </div>
             <h2 class="text-[18px] font-bold tracking-tight">${activeCount} of ${active.length} Moving</h2>
-            <p class="text-[13px] text-[var(--ios-subtext)] truncate tabular-nums">${doneMs} of ${totalMs} milestones reached</p>
+            <p class="text-[13px] text-[var(--ios-subtext)] truncate tabular-nums">${doneMs}/${totalMs} milestones · <span class="${overCap ? 'text-[#FF9500] font-semibold' : ''}">${focusCount}/${FOCUS_CAP} In Focus</span></p>
           </div>
         </div>
         <button type="button" id="btn-hero-review" class="shrink-0 px-4 py-2.5 rounded-2xl text-[13px] font-semibold bg-[#007AFF] text-white hover:opacity-90 active:scale-95 transition shadow-xs">
@@ -969,6 +1279,37 @@
       return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/12 text-[var(--ios-subtext)]">${vis} Only</span>`;
     }
 
+    function renderSeasonBadge(item) {
+      const s = item.seasonStatus || 'simmering';
+      if (s === 'focus') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#007AFF]/12 text-[#007AFF]">In Focus</span>`;
+      if (s === 'parked') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/12 text-[var(--ios-subtext)]">Parked</span>`;
+      return '';
+    }
+
+    function renderHillBadge(item) {
+      if (!state.showHillIndicator) return '';
+      const h = item.hillState || 'uphill';
+      const isUp = h === 'uphill';
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${isUp ? 'bg-amber-500/12 text-amber-700 dark:text-amber-400' : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'}">
+        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">${isUp ? '<path d="M3 17l6-6 4 4 8-8"/>' : '<path d="M3 7l6 6 4-4 8 8"/>'}</svg>
+        ${isUp ? 'Uphill' : 'Downhill'}
+      </span>`;
+    }
+
+    function buildHillSVG(hillState) {
+      const isUp = (hillState || 'uphill') === 'uphill';
+      const cx = isUp ? 58 : 142;
+      const cy = 24;
+      const color = isUp ? '#FF9500' : '#34C759';
+      return `
+        <svg class="w-full max-w-[210px] h-11" viewBox="0 0 200 44" fill="none">
+          <path d="M 8 38 C 48 38, 66 8, 100 8 C 134 8, 152 38, 192 38" stroke="currentColor" stroke-opacity="0.18" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="100" y1="6" x2="100" y2="40" stroke="currentColor" stroke-opacity="0.15" stroke-dasharray="3 3" stroke-width="1.5"/>
+          <circle cx="${cx}" cy="${cy}" r="5.5" fill="${color}" stroke="#ffffff" stroke-width="2"/>
+        </svg>
+      `;
+    }
+
     function renderInitiativeCard(item) {
       const pulse = getPulseInfo(item.lastTouchedAt);
       const tagMeta = TAG_META[item.tag] || { color: '#007AFF', bg: 'bg-slate-500/10 text-slate-600', ring: '#007AFF' };
@@ -977,6 +1318,7 @@
       const msPct = msTotal > 0 ? Math.round((msDone / msTotal) * 100) : 0;
       const nextMove = item.moves.find(m => !m.done);
       const assignee = nextMove && nextMove.assignee && nextMove.assignee !== 'Unassigned' ? nextMove.assignee : null;
+      const changed = getWhatChanged(item);
 
       return `
         <article data-open-id="${item.id}" class="ios-card rounded-3xl p-5 active:scale-[0.99] transition cursor-pointer">
@@ -987,6 +1329,8 @@
               <div class="flex items-center justify-between gap-2 mb-1.5">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${tagMeta.bg}">${escapeHtml(item.tag)}</span>
+                  ${renderSeasonBadge(item)}
+                  ${renderHillBadge(item)}
                   ${state.showLifecycleStage ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--ios-card-muted)] text-[var(--ios-subtext)]">${escapeHtml(item.stage)}</span>` : ''}
                   ${renderVisibilityBadge(item)}
                 </div>
@@ -996,8 +1340,12 @@
                 </span>
               </div>
 
-              <h3 class="text-[17px] font-bold tracking-tight leading-snug">${escapeHtml(item.title)}</h3>
+              <h3 class="text-[17px] font-bold tracking-tight leading-snug flex items-center gap-1.5">
+                ${changed ? `<span class="w-2 h-2 rounded-full bg-[#007AFF] shrink-0" title="Updated by ${escapeHtml(changed.author)}"></span>` : ''}
+                <span class="truncate">${escapeHtml(item.title)}</span>
+              </h3>
               <p class="text-[13px] text-[var(--ios-subtext)] line-clamp-2 mt-1 leading-snug">${escapeHtml(item.goal)}</p>
+              ${changed ? `<p class="text-[11px] font-semibold text-[#007AFF] mt-1.5 truncate">${escapeHtml(changed.author)}: ${escapeHtml(changed.summary)} · ${changed.ago}</p>` : ''}
             </div>
           </div>
 
@@ -1029,9 +1377,11 @@
       const msDone = item.milestones.filter(m => m.done).length;
       const msPct = msTotal > 0 ? Math.round((msDone / msTotal) * 100) : 0;
       const vis = item.visibility || 'Shared';
+      const changed = getWhatChanged(item);
 
       return `
-        <article data-open-id="${item.id}" class="ios-card rounded-3xl p-4 flex flex-col items-center text-center justify-between gap-2.5 active:scale-[0.98] transition cursor-pointer">
+        <article data-open-id="${item.id}" class="ios-card rounded-3xl p-4 flex flex-col items-center text-center justify-between gap-2.5 active:scale-[0.98] transition cursor-pointer relative">
+          ${changed ? `<span class="absolute top-3 left-3 w-2 h-2 rounded-full bg-[#007AFF]" title="Updated by ${escapeHtml(changed.author)}"></span>` : ''}
           <div class="w-full flex items-center justify-between gap-1">
             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${tagMeta.bg}">${escapeHtml(item.tag)}</span>
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold tabular-nums ${pulse.pill}">
@@ -1046,8 +1396,12 @@
 
           <div class="w-full min-w-0">
             <h3 class="text-[14px] font-bold tracking-tight leading-snug line-clamp-2">${escapeHtml(item.title)}</h3>
-            ${vis !== 'Shared' ? `<span class="inline-block mt-1 text-[10px] font-semibold text-[var(--ios-subtext)]">${vis} Only</span>` : ''}
-            ${state.showLifecycleStage ? `<span class="inline-block mt-1 text-[10px] font-medium text-[var(--ios-subtext)]"> · ${escapeHtml(item.stage)}</span>` : ''}
+            <div class="flex items-center justify-center gap-1 flex-wrap mt-1">
+              ${renderSeasonBadge(item)}
+              ${renderHillBadge(item)}
+              ${vis !== 'Shared' ? `<span class="text-[10px] font-semibold text-[var(--ios-subtext)]">${vis} Only</span>` : ''}
+            </div>
+            ${changed ? `<p class="text-[10px] font-semibold text-[#007AFF] mt-1 truncate">${escapeHtml(changed.author)} updated · ${changed.ago}</p>` : ''}
           </div>
 
           <button type="button" data-quicklog-id="${item.id}" class="w-full py-1.5 rounded-2xl text-xs font-semibold bg-[#007AFF]/10 text-[#007AFF] hover:bg-[#007AFF]/18 transition">
@@ -1064,7 +1418,9 @@
       const activeItems = state.initiatives.filter(i =>
         i.status === 'active' &&
         isVisibleToProfile(i) &&
-        (state.activeTag === 'All' || i.tag === state.activeTag)
+        (state.activeTag === 'All'
+          || (state.activeTag === 'Focus' && (i.seasonStatus || 'simmering') === 'focus')
+          || i.tag === state.activeTag)
       );
       const sorted = sortInitiatives(activeItems);
       const listEl = document.getElementById('initiatives-list');
@@ -1188,13 +1544,18 @@
       `;
     }
 
+    let detailChangedBanner = null;
     function openDetail(id) {
+      const item = state.initiatives.find(i => i.id === id);
+      detailChangedBanner = getWhatChanged(item);
+      if (item) markViewed(item);
       state.selectedId = id;
       state.editingHeader = false;
       state.editingMoveId = null;
       state.editingMsId = null;
       state.editingLogId = null;
       renderDetail();
+      renderList();
       document.getElementById('detail-modal').classList.remove('hidden');
       document.body.style.overflow = 'hidden';
     }
@@ -1225,7 +1586,17 @@
       const curVis = item.visibility || 'Shared';
 
       const body = document.getElementById('detail-body');
+      const curSeason = item.seasonStatus || 'simmering';
+      const curHill = item.hillState || 'uphill';
+      const links = Array.isArray(item.links) ? item.links : [];
+      const focusCount = getFocusCount();
+
       body.innerHTML = `
+        ${detailChangedBanner ? `
+        <div class="rounded-2xl px-4 py-2.5 bg-[#007AFF]/10 border border-[#007AFF]/20 flex items-center justify-between gap-2 text-[12px] text-[#007AFF] font-semibold">
+          <span class="truncate">Updated by ${escapeHtml(detailChangedBanner.author)}: ${escapeHtml(detailChangedBanner.summary)} · ${detailChangedBanner.ago} ago</span>
+        </div>
+        ` : ''}
         <!-- Hero Card -->
         <div class="ios-card rounded-3xl p-5">
           ${state.editingHeader ? `
@@ -1280,6 +1651,70 @@
             </div>
           `}
         </div>
+
+        <!-- 6-Week Season & Two-State Hill Card (PUL-10, PUL-11) -->
+        <section class="ios-card rounded-3xl p-5 space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                ${blueIconBadge('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>')}
+                <h3 class="text-[14px] font-bold tracking-tight">6-Week Active Season</h3>
+              </div>
+              <span class="text-xs font-semibold tabular-nums ${focusCount > FOCUS_CAP ? 'text-[#FF9500]' : 'text-[var(--ios-subtext)]'}">${focusCount}/${FOCUS_CAP} In Focus</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-[var(--ios-card-muted)]">
+              ${SEASON_OPTIONS.map(opt => `
+                <button type="button" data-set-season="${opt.value}" class="py-2 rounded-xl text-xs font-semibold transition ${curSeason === opt.value ? 'bg-[#007AFF] text-white shadow-xs' : 'text-[var(--ios-subtext)] hover:opacity-80'}">${opt.label}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${state.showHillIndicator ? `
+          <div class="pt-3 border-t border-[var(--ios-border)]">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                ${blueIconBadge('<path d="M2 18c4 0 5-12 10-12s6 12 10 12"/>')}
+                <h3 class="text-[14px] font-bold tracking-tight">Hill Indicator</h3>
+              </div>
+              <span class="text-xs text-[var(--ios-subtext)]">${curHill === 'uphill' ? 'Figuring it out' : 'Just executing'}</span>
+            </div>
+            <div class="flex justify-center mb-2">${buildHillSVG(curHill)}</div>
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-[var(--ios-card-muted)]">
+              ${HILL_OPTIONS.map(opt => `
+                <button type="button" data-set-hill="${opt.value}" class="py-2 rounded-xl text-xs font-semibold transition ${curHill === opt.value ? (opt.value === 'uphill' ? 'bg-[#FF9500] text-white shadow-xs' : 'bg-[#34C759] text-white shadow-xs') : 'text-[var(--ios-subtext)] hover:opacity-80'}">${opt.label} · ${opt.desc}</button>
+              `).join('')}
+            </div>
+          </div>
+          ` : ''}
+        </section>
+
+        <!-- Pinned Links Strip (PUL-07) -->
+        <section class="ios-card rounded-3xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2.5">
+              ${blueIconBadge('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>')}
+              <h3 class="text-[14px] font-bold tracking-tight">Pinned Links</h3>
+            </div>
+            <span class="text-xs font-semibold text-[var(--ios-subtext)] tabular-nums">${links.length}</span>
+          </div>
+          ${links.length > 0 ? `
+            <div class="flex flex-wrap gap-2 mb-3">
+              ${links.map(lk => `
+                <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--ios-card-muted)] border border-[var(--ios-border)] text-xs font-semibold max-w-full">
+                  <a href="${escapeHtml(formatSafeUrl(lk.url))}" target="_blank" rel="noopener noreferrer" class="text-[#007AFF] hover:underline truncate max-w-[200px]">${escapeHtml(lk.label || lk.url)}</a>
+                  <button type="button" data-del-link="${lk.id}" class="text-[var(--ios-subtext)] hover:text-rose-500 leading-none" title="Remove link">&times;</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : `<p class="text-[12px] text-[var(--ios-subtext)] italic mb-3">Pin key docs, drafts, or dashboards here.</p>`}
+          <form id="add-link-form" class="space-y-2">
+            <div class="grid grid-cols-5 gap-2">
+              <input id="new-link-label" type="text" placeholder="Label" class="col-span-2 rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3 py-2 text-[13px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/35" required />
+              <input id="new-link-url" type="text" placeholder="example.com/doc" class="col-span-3 rounded-2xl border border-[var(--ios-border)] bg-[var(--ios-card-muted)] px-3 py-2 text-[13px] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/35" required />
+            </div>
+            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-[#007AFF]/12 text-[#007AFF] text-xs font-semibold hover:bg-[#007AFF]/18 transition">+ Pin Link</button>
+          </form>
+        </section>
 
         <!-- Lifecycle Stage Selector -->
         ${state.showLifecycleStage ? `
@@ -1584,9 +2019,50 @@
     function touchInitiative(item, logMessage) {
       item.lastTouchedAt = new Date().toISOString();
       if (logMessage) {
-        item.logs.unshift({ id: 'l-' + Date.now(), text: logMessage, date: item.lastTouchedAt });
+        item.logs.unshift({ id: 'l-' + Date.now(), text: logMessage, date: item.lastTouchedAt, author: state.currentProfile });
       }
-      saveState();
+      markChanged(item, logMessage || 'Updated initiative');
+      saveState(item.id);
+    }
+
+    function updateScratchpadBadge() {
+      const b = document.getElementById('scratchpad-badge');
+      if (!b) return;
+      if (state.scratchpad.length > 0) {
+        b.textContent = state.scratchpad.length;
+        b.classList.remove('hidden');
+      } else {
+        b.classList.add('hidden');
+      }
+    }
+
+    function renderScratchpad() {
+      const list = document.getElementById('scratchpad-list');
+      if (!list) return;
+      const activeInits = state.initiatives.filter(i => i.status === 'active' && isVisibleToProfile(i));
+      if (state.scratchpad.length === 0) {
+        list.innerHTML = `<p class="text-[13px] text-[var(--ios-subtext)] italic text-center py-6">No stray thoughts yet. Dump an idea above and sort it later.</p>`;
+        return;
+      }
+      list.innerHTML = state.scratchpad.map(note => `
+        <div class="p-3 rounded-2xl bg-[var(--ios-card-muted)] space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-[14px] leading-snug flex-1">${escapeHtml(note.text)}</p>
+            <button type="button" data-del-scratch="${note.id}" class="text-[var(--ios-subtext)] hover:text-rose-500 text-base leading-none shrink-0" title="Delete">&times;</button>
+          </div>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-[11px] text-[var(--ios-subtext)]">${escapeHtml(note.author || state.currentProfile)} · ${getDaysSince(note.date) === 0 ? 'Today' : getDaysSince(note.date) + 'd ago'}</span>
+            ${activeInits.length > 0 ? `
+              <div class="flex items-center gap-1.5">
+                <select data-scratch-target="${note.id}" class="text-[11px] rounded-xl border border-[var(--ios-border)] bg-[var(--ios-card)] px-2 py-1 max-w-[140px]">
+                  ${activeInits.map(i => `<option value="${i.id}">${escapeHtml(i.title)}</option>`).join('')}
+                </select>
+                <button type="button" data-promote-scratch="${note.id}" class="px-2.5 py-1 rounded-xl bg-[#007AFF]/12 text-[#007AFF] text-[11px] font-semibold">→ Move</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
     }
 
     function openQuickLog(id) {
@@ -1723,12 +2199,87 @@
       const openCard = e.target.closest('[data-open-id]');
       if (openCard) { openDetail(openCard.dataset.openId); return; }
 
+      const seasonBtn = e.target.closest('[data-set-season]');
+      if (seasonBtn && state.selectedId) {
+        const item = state.initiatives.find(i => i.id === state.selectedId);
+        const nextSeason = seasonBtn.dataset.setSeason;
+        if (item && item.seasonStatus !== nextSeason) {
+          item.seasonStatus = nextSeason;
+          const label = (SEASON_OPTIONS.find(o => o.value === nextSeason) || {}).label || nextSeason;
+          markChanged(item, `Set season to ${label}`);
+          saveState(item.id);
+          renderDetail();
+          renderList();
+          if (nextSeason === 'focus' && getFocusCount() > FOCUS_CAP) {
+            showToast(`In Focus (${getFocusCount()}/${FOCUS_CAP}) — soft cap exceeded`);
+          } else {
+            showToast(`Season: ${label}`);
+          }
+        }
+        return;
+      }
+
+      const hillBtn = e.target.closest('[data-set-hill]');
+      if (hillBtn && state.selectedId) {
+        const item = state.initiatives.find(i => i.id === state.selectedId);
+        const nextHill = hillBtn.dataset.setHill;
+        if (item && item.hillState !== nextHill) {
+          item.hillState = nextHill;
+          markChanged(item, `Moved hill to ${nextHill === 'uphill' ? 'Uphill' : 'Downhill'}`);
+          saveState(item.id);
+          renderDetail();
+          renderList();
+          showToast(nextHill === 'uphill' ? 'Uphill · Figuring it out' : 'Downhill · Executing');
+        }
+        return;
+      }
+
+      const delLinkBtn = e.target.closest('[data-del-link]');
+      if (delLinkBtn && state.selectedId) {
+        const item = state.initiatives.find(i => i.id === state.selectedId);
+        if (item && Array.isArray(item.links)) {
+          item.links = item.links.filter(lk => lk.id !== delLinkBtn.dataset.delLink);
+          markChanged(item, 'Removed a pinned link');
+          saveState(item.id);
+          renderDetail();
+          showToast('Link removed');
+        }
+        return;
+      }
+
+      const delScratchBtn = e.target.closest('[data-del-scratch]');
+      if (delScratchBtn) {
+        state.scratchpad = state.scratchpad.filter(s => s.id !== delScratchBtn.dataset.delScratch);
+        saveScratchpad();
+        renderScratchpad();
+        return;
+      }
+
+      const promoteBtn = e.target.closest('[data-promote-scratch]');
+      if (promoteBtn) {
+        const sid = promoteBtn.dataset.promoteScratch;
+        const note = state.scratchpad.find(s => s.id === sid);
+        const sel = document.querySelector(`[data-scratch-target="${sid}"]`);
+        const init = sel ? state.initiatives.find(i => i.id === sel.value) : null;
+        if (note && init) {
+          init.moves.unshift({ id: 'm-' + Date.now(), text: note.text, kind: 'Action', assignee: state.currentProfile, done: false });
+          touchInitiative(init, `Added from Scratchpad: ${note.text}`);
+          state.scratchpad = state.scratchpad.filter(s => s.id !== sid);
+          saveScratchpad();
+          renderScratchpad();
+          renderList();
+          showToast(`Added to "${init.title}"`);
+        }
+        return;
+      }
+
       const visBtn = e.target.closest('[data-set-vis]');
       if (visBtn && state.selectedId) {
         const item = state.initiatives.find(i => i.id === state.selectedId);
         if (item) {
           item.visibility = visBtn.dataset.setVis;
-          saveState();
+          markChanged(item, `Visibility set to ${item.visibility}`);
+          saveState(item.id);
           renderDetail();
           renderList();
           if (state.activeTab === 'tasks') renderTasksTab();
@@ -2032,28 +2583,65 @@
         return;
       }
 
+      if (e.target.id === 'add-link-form' && state.selectedId) {
+        const item = state.initiatives.find(i => i.id === state.selectedId);
+        const label = document.getElementById('new-link-label').value.trim();
+        const url = formatSafeUrl(document.getElementById('new-link-url').value.trim());
+        if (item && url) {
+          if (!Array.isArray(item.links)) item.links = [];
+          item.links.push({ id: 'lk-' + Date.now(), label: label || url, url });
+          markChanged(item, `Pinned link: ${label || url}`);
+          saveState(item.id);
+          renderDetail();
+          showToast('Link pinned');
+        }
+        return;
+      }
+
+      if (e.target.id === 'scratchpad-form') {
+        const input = document.getElementById('scratchpad-input');
+        const text = input.value.trim();
+        if (text) {
+          state.scratchpad.unshift({ id: 'sp-' + Date.now(), text, author: state.currentProfile, date: new Date().toISOString() });
+          saveScratchpad();
+          input.value = '';
+          renderScratchpad();
+          showToast('Saved to Scratchpad');
+        }
+        return;
+      }
+
       if (e.target.id === 'new-form') {
         const title = document.getElementById('new-title').value.trim();
         const tag = document.getElementById('new-tag').value;
         const visibility = document.getElementById('new-visibility').value;
+        const seasonStatus = (document.getElementById('new-season') || {}).value || 'simmering';
+        const hillState = (document.getElementById('new-hill') || {}).value || 'uphill';
         const goal = document.getElementById('new-goal').value.trim();
         const moveText = document.getElementById('new-move').value.trim();
         if (title && goal) {
           const now = new Date().toISOString();
-          state.initiatives.unshift({
+          const newInit = normalizeInitiative({
             id: 'init-' + Date.now(),
             title,
             tag,
             stage: 'Explore',
             visibility,
+            seasonStatus,
+            hillState,
             status: 'active',
             goal,
             lastTouchedAt: now,
+            lastUpdatedBy: state.currentProfile,
+            lastUpdatedAt: now,
+            lastChangeSummary: 'Created initiative',
+            links: [],
             moves: moveText ? [{ id: 'm-' + Date.now(), text: moveText, kind: 'Action', assignee: state.currentProfile, done: false }] : [],
             milestones: [{ id: 'ms-' + Date.now(), text: 'Define key milestones', done: false }],
-            logs: [{ id: 'l-' + Date.now(), text: 'Initiative created', date: now }]
+            logs: [{ id: 'l-' + Date.now(), text: 'Initiative created', date: now, author: state.currentProfile }]
           });
-          saveState();
+          state.initiatives.unshift(newInit);
+          saveState(newInit.id);
           e.target.reset();
           document.getElementById('new-modal').classList.add('hidden');
           state.activeTag = 'All';
@@ -2089,8 +2677,10 @@
         btn.textContent = 'Confirm?';
         return;
       }
-      state.initiatives = state.initiatives.filter(i => i.id !== state.selectedId);
-      saveState();
+      const delId = state.selectedId;
+      state.initiatives = state.initiatives.filter(i => i.id !== delId);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.initiatives)); } catch (e) {}
+      deleteInitiativeDoc(delId);
       closeDetail();
       renderList();
       showToast('Initiative deleted');
@@ -2131,12 +2721,50 @@
       applyPreferencesUI();
     });
 
+    document.getElementById('btn-open-scratchpad').addEventListener('click', () => {
+      renderScratchpad();
+      document.getElementById('scratchpad-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('scratchpad-input').focus(), 50);
+    });
+    document.getElementById('btn-close-scratchpad').addEventListener('click', () => {
+      document.getElementById('scratchpad-modal').classList.add('hidden');
+    });
+
+    document.getElementById('btn-toggle-hill').addEventListener('click', () => {
+      state.showHillIndicator = !state.showHillIndicator;
+      applyPreferencesUI();
+      renderList();
+      if (state.selectedId) renderDetail();
+      showToast(state.showHillIndicator ? 'Hill indicator shown' : 'Hill indicator hidden');
+    });
+
     document.getElementById('btn-toggle-stages').addEventListener('click', () => {
       state.showLifecycleStage = !state.showLifecycleStage;
       applyPreferencesUI();
       renderList();
       if (state.selectedId) renderDetail();
       showToast(state.showLifecycleStage ? 'Lifecycle stages shown' : 'Lifecycle stages hidden');
+    });
+
+    document.getElementById('btn-google-signin').addEventListener('click', async () => {
+      if (!fbAuth || !fbAuthMod) {
+        showToast('Connect Firebase first to sign in');
+        return;
+      }
+      try {
+        const provider = new fbAuthMod.GoogleAuthProvider();
+        await fbAuthMod.signInWithPopup(fbAuth, provider);
+        showToast('Signed in with Google');
+      } catch (err) {
+        showToast('Google Sign-In failed: enable it in Firebase Auth');
+      }
+    });
+
+    document.getElementById('btn-google-signout').addEventListener('click', async () => {
+      if (fbAuth && fbAuthMod) {
+        await fbAuthMod.signOut(fbAuth);
+        showToast('Signed out');
+      }
     });
 
     document.getElementById('btn-connect-fb').addEventListener('click', () => {
@@ -2152,7 +2780,8 @@
 
     document.getElementById('btn-disconnect-fb').addEventListener('click', () => {
       if (fbUnsub) fbUnsub();
-      fbDb = null; fbDocRef = null; fbSetDoc = null; fbUnsub = null;
+      if (fbMetaUnsub) fbMetaUnsub();
+      fbDb = null; fbColRef = null; fbDocFn = null; fbSetDoc = null; fbUnsub = null; fbMetaUnsub = null;
       state.fbConnected = false;
       try { localStorage.setItem(FB_CONFIG_KEY, 'disconnected'); } catch (e) {}
       document.getElementById('fb-badge').textContent = 'Not Connected';
@@ -2174,6 +2803,7 @@
 
     loadState();
     applyPreferencesUI();
+    updateScratchpadBadge();
     renderList();
     updateSyncLabel();
     try {

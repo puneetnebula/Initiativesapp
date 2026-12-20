@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAllowedUser() {
+      return request.auth != null && (
+        request.auth.token.email == 'puneet@coantumleap.com' ||
+        request.auth.token.email == 'connectpuneet@gmail.com' ||
+        request.auth.token.email == 'YOUR_WIFE_EMAIL_HERE'
+      );
+    }
+
+    // Per-initiative split documents (R3 / PUL-06)
+    match /initiatives/{initId} {
+      allow read, write: if isAllowedUser();
+    }
+
+    // Shared workspace metadata (Quick Scratchpad)
+    match /workspace_meta/{docId} {
+      allow read, write: if isAllowedUser();
+    }
+
+    // Legacy single-document workspace (read-only after migration)
+    match /pulse_initiatives/{docId} {
+      allow read: if isAllowedUser();
+    }
+  }
+}
